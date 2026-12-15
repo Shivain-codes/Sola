@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LANGS, tr, type LangCode } from "@/lib/i18n";
 import {
@@ -30,6 +32,8 @@ export default function NavigationBar({
   lang: LangCode;
   onLangChange: (code: LangCode) => void;
 }) {
+  const [langOpen, setLangOpen] = useState(false);
+  const current = LANGS.find((l) => l.code === lang) ?? LANGS[0];
   return (
     <header className="px-4 md:px-6">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4">
@@ -117,23 +121,59 @@ export default function NavigationBar({
         </div>
         {/* Right side */}
         <div className="flex items-center gap-2">
-          {/* Language picker — names in their own script, always findable. */}
-          <label className="sr-only" htmlFor="sola-lang-nav">
-            {tr(lang, "langLabel")}
-          </label>
-          <select
-            id="sola-lang-nav"
-            aria-label={tr(lang, "langLabel")}
-            value={lang}
-            onChange={(e) => onLangChange(e.target.value as LangCode)}
-            className="max-w-[7.5rem] rounded-full border border-line bg-paper/70 px-3 py-2 text-sm text-ink backdrop-blur-md transition-colors focus:border-ink focus:outline-none"
-          >
-            {LANGS.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.native}
-              </option>
-            ))}
-          </select>
+          {/* Language picker — globe button, names in their own script. */}
+          <Popover open={langOpen} onOpenChange={setLangOpen}>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label={tr(lang, "langLabel")}
+                aria-haspopup="listbox"
+                className="flex items-center gap-1.5 rounded-full border border-line bg-paper/70 py-2 pr-2.5 pl-3 text-sm text-ink backdrop-blur-md transition-colors hover:border-ink focus:border-ink focus:outline-none"
+              >
+                <Globe size={18} strokeWidth={2} className="shrink-0 text-black" aria-hidden />
+                <span className="max-w-[4.75rem] truncate font-medium min-[480px]:max-w-[8rem]">
+                  {current.native}
+                </span>
+                <ChevronDown
+                  size={14}
+                  strokeWidth={2}
+                  aria-hidden
+                  className={`shrink-0 text-black transition-transform duration-200 ${langOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent
+              align="end"
+              sideOffset={8}
+              className="w-52 rounded-2xl border-line bg-paper/85 p-1.5 shadow-xl backdrop-blur-xl"
+            >
+              <div role="listbox" aria-label={tr(lang, "langLabel")}>
+                {LANGS.map((l) => {
+                  const selected = l.code === lang;
+                  return (
+                    <button
+                      key={l.code}
+                      type="button"
+                      role="option"
+                      aria-selected={selected}
+                      onClick={() => {
+                        onLangChange(l.code);
+                        setLangOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[15px] text-ink transition-colors hover:bg-black/5 ${
+                        selected ? "bg-black/5 font-semibold" : ""
+                      }`}
+                    >
+                      <span>{l.native}</span>
+                      {selected && (
+                        <Check size={16} strokeWidth={2} className="shrink-0 text-black" aria-hidden />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </PopoverContent>
+          </Popover>
           <Button
             asChild
             size="sm"

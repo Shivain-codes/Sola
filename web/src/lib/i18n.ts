@@ -1,14 +1,15 @@
-// Sola i18n — whole site, 10 languages. Language auto-detects from the
-// device (navigator.language); the picker in the nav (and emergency card)
-// overrides and persists in localStorage. Backend-generated plan text is
+// Sola i18n — whole site, 11 languages. Default is Singlish on first
+// visit; the picker in the nav (and emergency card) overrides and
+// persists in localStorage. Backend-generated plan text is
 // not translated here — the plan API has no language field yet.
 
 export type LangCode =
-  | "en" | "hi" | "ta" | "bn" | "zh"
+  | "en" | "sg" | "hi" | "ta" | "bn" | "zh"
   | "ms" | "th" | "vi" | "id" | "my";
 
 export const LANGS: { code: LangCode; native: string }[] = [
   { code: "en", native: "English" },
+  { code: "sg", native: "Singlish" },
   { code: "hi", native: "हिन्दी" },
   { code: "ta", native: "தமிழ்" },
   { code: "bn", native: "বাংলা" },
@@ -301,6 +302,33 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
     emgFire: "မီးသတ်",
     langLabel: "ဘာသာစကား",
     langAuto: "သင့်ဖုန်းကနေ ရွေးထားတာ",
+  },
+  sg: {
+    emgTitle: "Emergency",
+    emgDesc: "Send your location to someone you trust. GPS only use to name your area. Nothing stored one.",
+    emgShare: "Share my location",
+    emgLocating: "Finding you…",
+    emgWa: "WhatsApp",
+    emgSms: "SMS",
+    emgCopy: "Copy link",
+    emgCopied: "Copied already",
+    emgNoGps: "Send without GPS",
+    emgRetry: "Try again",
+    emgNoGeo: "Your browser cannot find your location. Still can send message one.",
+    emgDenied: "Location off. Turn it on in browser settings, or send without it.",
+    emgFixFail: "Cannot find you. Go outside try again, or send without GPS.",
+    emgMsg: "I need help lah.\nI'm a {job} in {city}.\nI'm here: {loc}",
+    emgNoLoc: "I no GPS. I'm in {city}, please call me.",
+    emgDirTitle: "Emergency numbers",
+    emgDirDesc: "Tap number to call.",
+    emgYourLocation: "You are here",
+    emgCountry: "Country",
+    emgGeneral: "General",
+    emgPolice: "Police",
+    emgAmbulance: "Ambulance",
+    emgFire: "Fire",
+    langLabel: "Language",
+    langAuto: "Auto-picked for you",
   },
 };
 
@@ -1796,6 +1824,151 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     emgAriaNumbers: "အရေးပေါ် နံပါတ်များ",
     emgAriaShare: "အရေးပေါ် တည်နေရာ မျှဝေခြင်း",
   },
+  sg: {
+    navHow: "How it works one",
+    navWhy: "Why it matters",
+    navGetPlan: "Get my plan",
+    navOpenMenu: "Open menu",
+    heroEyebrow: "Heat safety for outdoor workers",
+    heroTitle: "Know when heat become dangerous lah.",
+    heroSub: "Sola check today's feels-like temperature for your city and shift, then tell you when to work, rest, drink water — plain words only, no cheem talk.",
+    formCity: "City",
+    formCityPh: "e.g. Singapore",
+    feelsLike: "Now {place} feels like {temp}° sia.",
+    formJob: "Job type",
+    jobDelivery: "Delivery rider",
+    jobConstruction: "Construction worker",
+    jobAgriculture: "Farm worker",
+    jobMaintenance: "Outdoor maintenance worker",
+    jobVendor: "Street vendor",
+    jobOther: "Other",
+    outdoorWorker: "outdoor worker",
+    formOccupation: "Tell us your job",
+    formOccupationPh: "e.g. street vendor",
+    formAge: "Age (optional)",
+    formAgePh: "e.g. 65",
+    formAgeNote: "Young and old workers, heat hit harder one. Put age, plan adjust rest and water for you. Never stored.",
+    formShiftStart: "Shift start",
+    formShiftEnd: "Shift end",
+    formSubmit: "Get my safety plan",
+    formLoading: "Checking the heat…",
+    errCityEmpty: "Put city name first.",
+    errNoHours: "Your shift timing no forecast hours leh. Check again.",
+    errCityNotFound: "Cannot find city \"{city}\".",
+    errGeneric: "Something went wrong. Try again lah.",
+    loadingPlan: "Building your safety plan",
+    planHydration: "Drink water",
+    planRest: "Rest",
+    planWarningSigns: "Warning signs",
+    planSignsCaption: "signs to watch",
+    planAirQuality: "Air quality",
+    planUv: "UV index",
+    planHumidity: "Humidity",
+    planYourPlan: "Your plan",
+    planIfSick: "If someone feel sick",
+    planHourlyHeat: "Heat by hour",
+    planShiftBreakdown: "Shift breakdown",
+    planNow: "Now",
+    planFallback: "Basic safety plan only — live advisor busy now. Heat numbers still correct one.",
+    planDataNote: "Weather & air data: Open-Meteo, fresh fresh for this plan.",
+    planLiveReading: "Live reading · Open-Meteo",
+    planReading: "Open-Meteo · {time} reading",
+    bandOk: "OK",
+    bandCareful: "Careful ah",
+    bandHot: "Hot sia",
+    bandDanger: "Danger",
+    bandExtreme: "Extreme",
+    uvLow: "Low",
+    uvModerate: "Moderate",
+    uvHigh: "High",
+    uvVeryHigh: "Very high",
+    uvExtreme: "Extreme",
+    uvAdviceLow: "Low risk — no need protection.",
+    uvAdviceModerate: "Wear cap, midday go shade.",
+    uvAdviceHigh: "Use sun protection 10:00–16:00.",
+    uvAdviceExtreme: "Avoid midday sun — cover skin properly.",
+    humDry: "Dry",
+    humComfortable: "Comfortable",
+    humMuggy: "Muggy (sticky)",
+    humAdviceDry: "Air dry — not thirsty also drink.",
+    humAdviceOk: "Sweat can cool you properly at this level.",
+    humAdviceMuggy: "Sweat cannot cool you well — slow down, drink water.",
+    guideWater15: "Every 15 min",
+    guideWater20: "Every 20 min",
+    guideWater30: "Every 30 min",
+    guideRest15: "15 min",
+    guideRest10: "10 min",
+    guideRestShort: "Short breaks",
+    guideShade20: "Shade break every 20 min",
+    guideShade30: "Shade break every 30 min",
+    guideShadeHour: "Shade break every hour",
+    guideRestShade: "Rest in shade when need",
+    aqiGood: "Good",
+    aqiModerate: "Moderate",
+    aqiSensitive: "Unhealthy for Sensitive Groups",
+    aqiUnhealthy: "Unhealthy",
+    aqiVeryUnhealthy: "Very Unhealthy",
+    aqiHazardous: "Hazardous",
+    aqiGoodMeaning: "Air clean — no haze precaution need.",
+    aqiModerateMeaning: "Light haze. Sensitive workers watch throat or eye itchy.",
+    aqiSensitiveMeaning: "Got asthma or heart issue, wear mask; rest more.",
+    aqiUnhealthyMeaning: "Wear N95 mask. Cut heavy work; rest in cleaner air when can.",
+    aqiVeryUnhealthyMeaning: "Avoid long outdoor work. N95 mask must wear.",
+    aqiHazardousMeaning: "Outdoor work not safe. Stay indoors if can.",
+    hazeTitle: "Haze outlook",
+    hazeClear: "Last 24h nearby no fire hotspot",
+    hazeClearAround: "Around {city}, no haze coming from fires.",
+    hazeChecked: "Just checked · Fire data: NASA FIRMS (VIIRS Suomi-NPP).",
+    hazeFires: "{count} active fires last 24h",
+    hazeToward: "Smoke drift {dir} — toward {city}",
+    hazeAway: "Smoke drift {dir} — away for now",
+    hazeEtaUnclear: "Arrival not clear — wind too light to estimate",
+    hazeEta: "Rough arrival: ~{hours}h",
+    hazeWinds: "wind {kmh} km/h at the fires",
+    hazeNote: "Fire hotspots: NASA FIRMS (VIIRS Suomi-NPP, last 24h). Drift is wind estimate only, not forecast.",
+    hazeWatch: "Haze watch",
+    hazeLooksLike: "Haze over {place} look like this.",
+    hazeFinding: "Finding haze photos of {place}…",
+    hazeNoPhotos: "{place} no haze photo on Wikimedia Commons yet — photographer upload liao, wheel appear here.",
+    hazeImagesVia: "Haze images via",
+    hazeLiveCoverage: "Live haze coverage:",
+    source: "Source",
+    how1Title: "Tell us your shift",
+    how1Copy: "City, job, hours you outside.",
+    how2Title: "We check the sky",
+    how2Copy: "Live feels-like temperature every hour, humidity counted in.",
+    how3Title: "Get your plan",
+    how3Copy: "When work, rest, drink — and signs that mean stop.",
+    why1Title: "Humidity is the hidden danger",
+    why1Copy: "Air humid, sweat cannot evaporate — body cannot cool itself. Same temperature feel much hotter, much more dangerous.",
+    why2Title: "Heatstroke move very fast",
+    why2Copy: "Heatstroke is medical emergency. Warning signs come out, person can get worse within minutes if no cooling and help.",
+    why3Title: "Prevention simple one",
+    why3Copy: "Most heat illness can prevent. Water, shade, rest during hottest hours — proven basics keep outdoor workers safe.",
+    ctaTitle: "Don't guess heat. Read it.",
+    footerDesc: "Check today's heat for your city and shift, then tell you what to do — plain words.",
+    footerProduct: "Product",
+    footerDataSafety: "Data & safety",
+    footerWeatherBy: "Weather by Open-Meteo",
+    footerEmergencyCall: "Emergency? Call your local emergency number.",
+    footerPrivacy: "Privacy",
+    footerTerms: "Terms",
+    footerClose: "Close",
+    footerPrivacyBody: "Sola run in your browser only. No account, no sign-up. We don't store your city, shift, or personal data — input send once to fetch weather and make plan, after that nothing kept.",
+    footerTermsBody: "Sola is free safety aid, not medical advice, no guarantee. It read public weather data, give general heat-safety guidance. Use your own judgement, follow employer rules, emergency call local emergency number. App run in browser, no account, store no data.",
+    creditDeveloped: "Developed Sola",
+    creditFeliciaRole: "Senior Manager, AWS Singapore",
+    load1: "Reading the sky",
+    load2: "Feeling the heat",
+    load3: "Tracing the day",
+    load4: "Checking haze",
+    load5: "Measuring humidity",
+    load6: "Plotting safety",
+    loadingSola: "Loading Sola",
+    readingWeather: "Reading weather",
+    emgAriaNumbers: "Emergency numbers",
+    emgAriaShare: "Emergency location sharing",
+  },
 };
 
 export function tr(lang: LangCode, key: Key | SiteKey): string {
@@ -1824,6 +1997,7 @@ const TRACK_DESC: Record<LangCode, string> = {
   vi: "Gửi vị trí của bạn cho người bạn tin tưởng. GPS hiện tên khu vực của bạn, vị trí mới nhất được lưu tối đa 6 giờ, sau đó bị xóa.",
   id: "Kirim lokasi Anda ke orang yang Anda percaya. GPS menyebut area Anda, dan lokasi terbaru disimpan hingga 6 jam, lalu dihapus.",
   my: "သင့်တည်နေရာကို ယုံကြည်ရတဲ့သူဆီ ပို့ပါ။ GPS က သင့်ရပ်ကွက်အမည်ကို ပြပြီး နောက်ဆုံးနေရာကို ၆ နာရီအထိ သိမ်းထားကာ ဖျက်ပါမယ်။",
+  sg: "Send your location to someone you trust. GPS names your area, and we keep your latest spot up to 6 hours, then delete. Steady.",
 };
 
 /** Hint under the collapsed map card. */
@@ -1838,6 +2012,7 @@ const EXPAND_HINT: Record<LangCode, string> = {
   vi: "Chạm để mở rộng",
   id: "Ketuk untuk memperluas",
   my: "ချဲ့ရန် နှိပ်ပါ",
+  sg: "Tap to see map",
 };
 
 export function expandHint(lang: LangCode): string {
@@ -1863,14 +2038,11 @@ export function detectLanguage(): LangCode {
     const saved = localStorage.getItem(LANG_KEY);
     if (saved && (LANGS as { code: string }[]).some((l) => l.code === saved))
       return saved as LangCode;
-    const nav = (navigator.language || "en").toLowerCase();
-    const base = nav.split("-")[0];
-    if ((LANGS as { code: string }[]).some((l) => l.code === base))
-      return base as LangCode;
   } catch {
     /* storage unavailable — fall through */
   }
-  return "en";
+  // First visit (nothing saved): Singlish is the house default.
+  return "sg";
 }
 
 export function saveLanguage(code: LangCode) {
