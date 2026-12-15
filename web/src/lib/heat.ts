@@ -28,7 +28,14 @@ export type Band = {
 
 /** Live air-quality reading for a location (US AQI + PM2.5). */
 export type AirQuality = {
+  /** US Air Quality Index (0–500). */
   aqi: number;
+  /**
+   * Haze score on the same 0–500 US AQI scale. Kept as a distinct field so
+   * the plan API can consume haze explicitly without changing the existing
+   * air-quality card, which continues to render `aqi`.
+   */
+  hazeScore: number;
   pm25: number | null;
   /** ISO local reading time from the API, e.g. "2026-10-20T14:30". */
   time: string | null;
@@ -111,6 +118,7 @@ export async function fetchAirQuality(
     if (!Number.isFinite(aqi)) return null;
     return {
       aqi,
+      hazeScore: Math.round(aqi),
       pm25: Number.isFinite(pm25) ? pm25 : null,
       time: typeof time === "string" ? time : null,
     };
