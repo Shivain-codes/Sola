@@ -1,7 +1,15 @@
 import { useState } from "react";
-import { Phone } from "lucide-react";
+import {
+  Ambulance,
+  Flame,
+  Phone,
+  PhoneCall,
+  Shield,
+  type LucideIcon,
+} from "lucide-react";
 import {
   EMERGENCY_NUMBERS,
+  type EmgService,
   LANGS,
   serviceLabel,
   tr,
@@ -16,6 +24,14 @@ type Props = {
   /** True while the language is just auto-detected from the device. */
   langIsAuto: boolean;
   onLangChange: (code: LangCode) => void;
+};
+
+/** One black outline icon per service, same stroke everywhere. */
+const SERVICE_ICONS: Record<EmgService, LucideIcon> = {
+  police: Shield,
+  ambulance: Ambulance,
+  fire: Flame,
+  general: PhoneCall,
 };
 
 /** Shown until the worker picks a country. Language-neutral on purpose. */
@@ -71,10 +87,10 @@ export default function EmergencyNumbers({
   return (
     <section
       aria-label="Emergency numbers"
-      className="mt-6 overflow-hidden rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)] sm:p-6"
+      className="glass-card mt-6 overflow-hidden rounded-2xl p-5 sm:p-6"
     >
-      <h3 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-        <Phone size={18} strokeWidth={2.25} className="text-d-danger" />
+      <h3 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
+        <Phone size={18} strokeWidth={2} className="shrink-0 text-black" aria-hidden />
         {tr(lang, "emgDirTitle")}
       </h3>
       <p className="mt-1 text-[13px] leading-snug text-ink-soft">
@@ -83,7 +99,7 @@ export default function EmergencyNumbers({
 
       <div className="mt-4">
         <SelectField
-          label="🌏"
+          label={tr(lang, "emgCountry")}
           value={country}
           onChange={setCountry}
           options={[NONE, ...EMERGENCY_NUMBERS.map((c) => c.country)]}
@@ -96,9 +112,20 @@ export default function EmergencyNumbers({
             <li key={`${n.service}-${n.number}`}>
               <a
                 href={`tel:${n.number}`}
-                className="flex items-center justify-between rounded-full border border-line px-5 py-3 text-ink transition-colors hover:border-ink"
+                className="flex items-center justify-between rounded-full border border-white/60 bg-white/35 px-5 py-3 text-ink transition-colors hover:border-ink"
               >
-                <span className="text-sm font-medium">
+                <span className="flex items-center gap-2.5 text-sm font-medium">
+                  {(() => {
+                    const Icon = SERVICE_ICONS[n.service];
+                    return (
+                      <Icon
+                        size={18}
+                        strokeWidth={2}
+                        className="shrink-0 text-black"
+                        aria-hidden
+                      />
+                    );
+                  })()}
                   {serviceLabel(lang, n.service)}
                 </span>
                 <span className="font-display text-lg font-semibold tnum">
@@ -110,7 +137,7 @@ export default function EmergencyNumbers({
         </ul>
       )}
 
-      <div className="mt-6 border-t border-line/70 pt-4">
+      <div className="mt-6 border-t border-white/40 pt-4">
         <SelectField
           label={tr(lang, "langLabel")}
           value={nativeOf(lang)}

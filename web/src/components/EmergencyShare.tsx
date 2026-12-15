@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { Siren } from "lucide-react";
+import {
+  Check,
+  Copy,
+  LoaderCircle,
+  LocateFixed,
+  MessageCircle,
+  MessageSquareText,
+  RotateCcw,
+  Siren,
+} from "lucide-react";
 import { tr, fill, trackDesc, expandHint, type LangCode } from "../lib/i18n";
 import {
   createTracker,
@@ -154,10 +163,10 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
   return (
     <section
       aria-label="Emergency location sharing"
-      className="mt-6 overflow-hidden rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)] sm:p-6"
+      className="glass-card mt-6 overflow-hidden rounded-2xl p-5 sm:p-6"
     >
-      <h3 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
-        <Siren size={18} strokeWidth={2.25} className="text-d-danger" />
+      <h3 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
+        <Siren size={18} strokeWidth={2} className="shrink-0 text-black" aria-hidden />
         {tr(lang, "emgTitle")}
       </h3>
       <p className="mt-1 text-[13px] leading-snug text-ink-soft">
@@ -166,12 +175,16 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
 
       {phase.kind === "idle" && (
         <SolaButton onClick={locate} className="mt-4">
-          {tr(lang, "emgShare")}
+          <span className="inline-flex items-center gap-2">
+            <LocateFixed size={16} strokeWidth={2} aria-hidden />
+            {tr(lang, "emgShare")}
+          </span>
         </SolaButton>
       )}
 
       {phase.kind === "locating" && (
-        <p className="mt-4 text-[13px] text-ink-soft" role="status">
+        <p className="mt-4 flex items-center gap-2 text-[13px] text-ink-soft" role="status">
+          <LoaderCircle size={16} strokeWidth={2} className="animate-spin text-black" aria-hidden />
           {tr(lang, "emgLocating")}
         </p>
       )}
@@ -191,7 +204,7 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
             />
           </div>
           <div className="min-w-0">
-            <p className="rounded-xl bg-paper p-4 font-mono text-[11px] leading-relaxed whitespace-pre-line text-ink-soft border border-line">
+            <p className="rounded-xl bg-white/25 p-4 text-[14px] leading-relaxed whitespace-pre-line break-words text-ink border border-white/50">
               {msg}
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2">
@@ -199,22 +212,29 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
                 href={waHref}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-full bg-[#25D366] px-4 py-3 text-center font-display text-sm font-semibold text-white"
+                className="flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-center font-display text-sm font-semibold text-white"
               >
+                <MessageCircle size={16} strokeWidth={2} aria-hidden />
                 {tr(lang, "emgWa")}
               </a>
               <a
                 href={smsHref}
-                className="rounded-full bg-ink px-4 py-3 text-center font-display text-sm font-semibold text-white"
+                className="flex items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-center font-display text-sm font-semibold text-white"
               >
+                <MessageSquareText size={16} strokeWidth={2} aria-hidden />
                 {tr(lang, "emgSms")}
               </a>
             </div>
             <button
               type="button"
               onClick={copyLink}
-              className="mt-2 w-full rounded-full border border-line px-4 py-2.5 text-sm font-medium text-ink-soft"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-white/55 bg-white/25 px-4 py-2.5 font-display text-sm font-semibold text-ink"
             >
+              {phase.copied ? (
+                <Check size={16} strokeWidth={2} className="text-black" aria-hidden />
+              ) : (
+                <Copy size={16} strokeWidth={2} className="text-black" aria-hidden />
+              )}
               {phase.copied ? tr(lang, "emgCopied") : tr(lang, "emgCopy")}
             </button>
           </div>
@@ -229,15 +249,17 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
               href={waHref}
               target="_blank"
               rel="noreferrer"
-              className="rounded-xl bg-[#25D366] px-4 py-3 text-center font-display text-sm font-semibold text-white"
+              className="flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-center font-display text-sm font-semibold text-white"
             >
+              <MessageCircle size={16} strokeWidth={2} aria-hidden />
               {tr(lang, "emgNoGps")}
             </a>
             <button
               type="button"
               onClick={locate}
-              className="rounded-xl border border-line px-4 py-3 text-sm font-medium text-ink"
+              className="flex items-center justify-center gap-2 rounded-xl border border-white/55 bg-white/25 px-4 py-3 font-display text-sm font-semibold text-ink"
             >
+              <RotateCcw size={16} strokeWidth={2} className="text-black" aria-hidden />
               {tr(lang, "emgRetry")}
             </button>
           </div>

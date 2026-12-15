@@ -54,6 +54,7 @@ export function NumberField({
         inputMode="numeric"
         // No min/max: the browser would block the whole form on an out-of-range
         // age. App.parseAge() validates 1-120 and ignores anything else.
+        step="any"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

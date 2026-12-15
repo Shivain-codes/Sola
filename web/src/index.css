@@ -298,6 +298,28 @@
   animation: drift-flow 0.9s linear infinite;
 }
 
+/* Glass card — emergency section floats over the animated sky/cloud
+   background. Deliberately very transparent: text sits over the running
+   background, with only a light blur and a soft white text halo keeping
+   ink text readable over every sky state (clear blue to hazy grey).
+   Emergency-number pills carry slightly stronger backing of their own. */
+.glass-card {
+  background: rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow:
+    0 8px 32px rgba(25, 21, 18, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+/* Halo behind plain text only — solid buttons and number pills keep
+   their own backing and stay crisp. */
+.glass-card :is(h3, p, label) {
+  text-shadow:
+    0 1px 10px rgba(255, 255, 255, 0.75),
+    0 0 3px rgba(255, 255, 255, 0.6);
+}
+
 /* Dot-screen print texture for the haze map — dotted aesthetic over real geography. */
 .haze-dots {
   background-image: radial-gradient(circle, rgba(25, 21, 18, 0.16) 1.2px, transparent 1.3px);

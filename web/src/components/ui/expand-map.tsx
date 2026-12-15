@@ -15,7 +15,7 @@ export function LocationMap({
   location = "San Francisco, CA",
   coordinates = "37.7749° N, 122.4194° W",
   className,
-  hint = "Click to expand",
+  hint = "Tap to see map",
 }: LocationMapProps) {
   const [isHovered, setIsHovered] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
@@ -64,7 +64,7 @@ export function LocationMap({
       <motion.div
         // mx-auto centers the card; max-w-full keeps the 360px expanded state
         // inside narrow phone screens instead of overflowing.
-        className="relative mx-auto max-w-full overflow-hidden rounded-2xl bg-background border border-border"
+        className="relative mx-auto max-w-full overflow-hidden rounded-2xl bg-white/25 backdrop-blur-[10px] border border-white/55 shadow-[0_8px_32px_rgba(25,21,18,0.1),inset_0_1px_0_rgba(255,255,255,0.55)]"
         style={{
           rotateX: springRotateX,
           rotateY: springRotateY,
@@ -92,7 +92,8 @@ export function LocationMap({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4, delay: 0.1 }}
             >
-              <div className="absolute inset-0 bg-muted" />
+              {/* Expanded map sits on plain white; collapsed card stays glass. */}
+              <div className="absolute inset-0 bg-white" />
 
               <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
                 {/* Main roads - using foreground with opacity */}
@@ -224,14 +225,14 @@ export function LocationMap({
                   viewBox="0 0 24 24"
                   fill="none"
                   className="drop-shadow-lg"
-                  style={{ filter: "drop-shadow(0 0 10px rgba(52, 211, 153, 0.5))" }}
+                  style={{ filter: "drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3))" }}
                 >
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#34D399" />
-                  <circle cx="12" cy="9" r="2.5" className="fill-background" />
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#000000" />
+                  <circle cx="12" cy="9" r="2.5" className="fill-white" />
                 </svg>
               </motion.div>
 
-              <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
+              <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent opacity-60" />
             </motion.div>
           )}
         </AnimatePresence>
@@ -274,11 +275,11 @@ export function LocationMap({
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="text-emerald-400"
+                  className="text-black"
                   animate={{
                     filter: isHovered
-                      ? "drop-shadow(0 0 8px rgba(52, 211, 153, 0.6))"
-                      : "drop-shadow(0 0 4px rgba(52, 211, 153, 0.3))",
+                      ? "drop-shadow(0 0 6px rgba(0, 0, 0, 0.35))"
+                      : "drop-shadow(0 0 3px rgba(0, 0, 0, 0.2))",
                   }}
                   transition={{ duration: 0.3 }}
                 >
@@ -300,15 +301,15 @@ export function LocationMap({
               }}
               transition={{ duration: 0.2 }}
             >
-              <div className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span className="text-[10px] font-medium text-muted-foreground tracking-wide uppercase">Live</span>
+              <div className="w-1.5 h-1.5 rounded-full bg-black" />
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-soft">Live</span>
             </motion.div>
           </div>
 
           {/* Bottom section */}
           <div className="space-y-1">
             <motion.h3
-              className="text-foreground font-medium text-sm tracking-tight"
+              className="font-display text-[15px] font-semibold text-ink"
               animate={{
                 x: isHovered ? 4 : 0,
               }}
@@ -320,7 +321,7 @@ export function LocationMap({
             <AnimatePresence>
               {isExpanded && (
                 <motion.p
-                  className="text-muted-foreground text-xs font-mono"
+                  className="font-display text-[13px] font-medium text-ink-soft tnum"
                   initial={{ opacity: 0, y: -10, height: 0 }}
                   animate={{ opacity: 1, y: 0, height: "auto" }}
                   exit={{ opacity: 0, y: -10, height: 0 }}
@@ -333,7 +334,7 @@ export function LocationMap({
 
             {/* Animated underline */}
             <motion.div
-              className="h-px bg-gradient-to-r from-emerald-500/50 via-emerald-400/30 to-transparent"
+              className="h-px bg-gradient-to-r from-black/60 via-black/30 to-transparent"
               initial={{ scaleX: 0, originX: 0 }}
               animate={{
                 scaleX: isHovered || isExpanded ? 1 : 0.3,
@@ -348,7 +349,7 @@ export function LocationMap({
       {/* Click hint. Shown whenever collapsed (not only on hover) so it also
           appears on phones, which have no hover. */}
       <motion.p
-        className="absolute -bottom-6 left-1/2 text-[10px] text-muted-foreground whitespace-nowrap"
+        className="absolute -bottom-6 left-1/2 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-soft whitespace-nowrap"
         style={{ x: "-50%" }}
         initial={{ opacity: 0 }}
         animate={{
