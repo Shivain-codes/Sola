@@ -1,0 +1,10 @@
+{
+  "name": "sola-track-location",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Sola trackLocation Lambda — opt-in, short-lived last-known worker location for emergencies.",
+  "main": "index.mjs",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.670.0"
+  }
+}

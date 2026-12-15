@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Siren } from "lucide-react";
-import { tr, fill, type LangCode } from "../lib/i18n";
+import { tr, fill, trackDesc, type LangCode } from "../lib/i18n";
+import {
+  createTracker,
+  newSessionId,
+  trackLink,
+  trackingEnabled,
+  type Tracker,
+} from "../lib/tracking";
 import { LocationMap } from "./ui/expanded-map";
 import { SolaButton } from "./ui/SolaButton";
 
@@ -23,22 +30,42 @@ function isIOS(): boolean {
 /**
  * Felicia's location idea, implemented honestly: a website can't track a
  * worker in the background, but one tap can send their live GPS position
- * to an emergency contact. No accounts, no stored data — the location never
- * leaves the worker's phone except in the message they choose to send.
+ * to an emergency contact.
+ *
+ * Default (no VITE_TRACK_URL): no accounts, no stored data — the location
+ * never leaves the phone except in the message the worker chooses to send.
+ *
+ * With VITE_TRACK_URL set: the tap is also the worker's consent to upload
+ * their latest position (only the latest, expires after a few hours) so the
+ * contact's link keeps working while the page is open. Closing the page
+ * stops updates; stopping deletes the stored point.
  */
 export default function EmergencyShare({ cityName, jobType, lang }: Props) {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const watchId = useRef<number | null>(null);
+  const tracker = useRef<Tracker | null>(null);
+  const sessionId = useRef<string | null>(null);
 
   function stopWatch() {
     if (watchId.current != null) {
       navigator.geolocation.clearWatch(watchId.current);
       watchId.current = null;
     }
+    tracker.current?.stop();
+    tracker.current = null;
   }
 
-  // Stop live tracking when the card unmounts — no background tracking.
-  useEffect(() => stopWatch, []);
+  // Stop live tracking when the card unmounts or the page is hidden for good.
+  useEffect(() => {
+    const onHide = (e: PageTransitionEvent) => {
+      if (!e.persisted) stopWatch();
+    };
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      stopWatch();
+    };
+  }, []);
 
   function locate() {
     if (!("geolocation" in navigator)) {
@@ -47,14 +74,25 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
     }
     setPhase({ kind: "locating" });
     stopWatch();
+    // Tapping "Share my location" is the consent to upload (if enabled).
+    sessionId.current = trackingEnabled ? newSessionId() : null;
+    tracker.current = sessionId.current
+      ? createTracker(sessionId.current)
+      : null;
     watchId.current = navigator.geolocation.watchPosition(
-      (pos) =>
+      (pos) => {
+        tracker.current?.report(
+          pos.coords.latitude,
+          pos.coords.longitude,
+          pos.coords.accuracy,
+        );
         setPhase({
           kind: "ready",
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
           copied: false,
-        }),
+        });
+      },
       (err) =>
         setPhase((prev) =>
           // Keep showing the last known fix if we already have one —
@@ -78,11 +116,18 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
     phase.kind === "ready"
       ? `https://maps.google.com/?q=${phase.lat.toFixed(5)},${phase.lon.toFixed(5)}`
       : null;
+  // The live link keeps updating; the plain map link is a fixed snapshot kept
+  // as a fallback in case the first upload hasn't landed yet.
+  const liveLink =
+    mapsLink && sessionId.current ? trackLink(sessionId.current) : null;
   const msg = fill(tr(lang, "emgMsg"), {
     job: jobType.toLowerCase(),
     city: cityName,
-    loc:
-      mapsLink ?? fill(tr(lang, "emgNoLoc"), { city: cityName }),
+    loc: mapsLink
+      ? liveLink
+        ? `${mapsLink}\nLive: ${liveLink}`
+        : mapsLink
+      : fill(tr(lang, "emgNoLoc"), { city: cityName }),
   });
   const waHref = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   // iOS needs sms:?&body=, Android uses sms:?body=
@@ -108,7 +153,7 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
         {tr(lang, "emgTitle")}
       </h3>
       <p className="mt-1 text-[13px] leading-snug text-ink-soft">
-        {tr(lang, "emgDesc")}
+        {trackingEnabled ? trackDesc(lang) : tr(lang, "emgDesc")}
       </p>
 
       {phase.kind === "idle" && (

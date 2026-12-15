@@ -158,3 +158,66 @@ Set `VITE_PLAN_URL` to the API endpoint in Amplify and deploy the frontend
   deterministic fallback plan (`source: "fallback"`) so the UI never breaks.
 - `web/.env.local` (gitignored) is for local dev only; production uses the
   Amplify env var.
+
+---
+
+## 3. (Optional) Emergency live location — `trackLocation`
+
+Lets a worker's emergency link keep updating while they share. It is **off by
+default**: until `VITE_TRACK_URL` is set, Sola sends only a one-time map link
+and stores nothing.
+
+What it stores: only the **latest** point per random session ID, written only
+after the worker taps "Share my location", deleted when they stop, and
+auto-expired after `TRACK_TTL_SECONDS` (default 6 h). No names, no history.
+
+### 3a. DynamoDB table (TTL on `expiresAt`)
+
+```bash
+aws dynamodb create-table --table-name sola-track-location \
+  --attribute-definitions AttributeName=sessionId,AttributeType=S \
+  --key-schema AttributeName=sessionId,KeyType=HASH \
+  --billing-mode PAY_PER_REQUEST --region us-east-1
+
+aws dynamodb update-time-to-live --table-name sola-track-location \
+  --time-to-live-specification Enabled=true,AttributeName=expiresAt \
+  --region us-east-1
+```
+
+### 3b. Lambda + Function URL
+
+```bash
+cd lambda/trackLocation && npm install --omit=dev && zip -r ../trackLocation.zip . && cd ..
+
+# role: same trust policy as generatePlan, plus least-privilege table access
+aws iam create-role --role-name sola-trackLocation-role \
+  --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+aws iam attach-role-policy --role-name sola-trackLocation-role \
+  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+aws iam put-role-policy --role-name sola-trackLocation-role --policy-name table-rw \
+  --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["dynamodb:PutItem","dynamodb:GetItem","dynamodb:DeleteItem"],"Resource":"arn:aws:dynamodb:us-east-1:*:table/sola-track-location"}]}'
+
+aws lambda create-function --function-name sola-trackLocation \
+  --runtime nodejs20.x --handler index.handler --zip-file fileb://trackLocation.zip \
+  --role arn:aws:iam::<ACCOUNT_ID>:role/sola-trackLocation-role \
+  --environment Variables="{TRACK_TABLE=sola-track-location,TRACK_TTL_SECONDS=21600}" \
+  --region us-east-1
+
+aws lambda create-function-url-config --function-name sola-trackLocation \
+  --auth-type NONE --region us-east-1
+aws lambda add-permission --function-name sola-trackLocation \
+  --statement-id public-url --action lambda:InvokeFunctionUrl \
+  --principal "*" --function-url-auth-type NONE --region us-east-1
+aws lambda get-function-url-config --function-name sola-trackLocation \
+  --region us-east-1 --query FunctionUrl --output text
+```
+
+Set that URL as `VITE_TRACK_URL` in Amplify. If you change
+`TRACK_TTL_SECONDS`, update the "6 hours" wording in `TRACK_DESC`
+(`web/src/lib/i18n.ts`).
+
+### 3c. Rate limiting
+
+The URL is public. The session ID is an unguessable 128-bit secret, so links
+can't be enumerated, but add an AWS WAF rate rule or Lambda reserved
+concurrency before relying on it at scale.

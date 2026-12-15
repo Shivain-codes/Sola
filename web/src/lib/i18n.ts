@@ -344,6 +344,28 @@ export function tr(lang: LangCode, key: Key): string {
   return STRINGS[lang]?.[key] ?? STRINGS.en[key];
 }
 
+/**
+ * Description shown INSTEAD of emgDesc when live emergency tracking is on
+ * (VITE_TRACK_URL set). emgDesc says "nothing is tracked or stored", which
+ * would be false then. Keep "6 hours" in sync with TRACK_TTL_SECONDS.
+ */
+const TRACK_DESC: Record<LangCode, string> = {
+  en: "One tap sends your live GPS location to whoever you choose — so someone can find you. While you share, your latest location is kept for up to 6 hours, then deleted automatically.",
+  hi: "एक टैप में आपकी लाइव GPS लोकेशन आपके चुने हुए व्यक्ति को भेजी जाएगी — ताकि कोई आपको ढूंढ सके। शेयर करते समय आपकी ताज़ा लोकेशन 6 घंटे तक सहेजी जाती है, फिर अपने-आप हट जाती है।",
+  ta: "ஒரே தட்டலில் உங்கள் நேரடி GPS இருப்பிடம் நீங்கள் தேர்ந்த நபருக்கு அனுப்பப்படும் — யாராவது உங்களைக் கண்டுபிடிக்க. பகிரும் போது உங்கள் சமீபத்திய இருப்பிடம் 6 மணி நேரம் வரை சேமிக்கப்பட்டு, பின்னர் தானாக நீக்கப்படும்.",
+  bn: "এক ট্যাপে আপনার লাইভ GPS অবস্থান আপনার পছন্দের ব্যক্তির কাছে পাঠানো হবে — যাতে কেউ আপনাকে খুঁজে পায়। শেয়ার করার সময় আপনার সর্বশেষ লোকেশন ৬ ঘণ্টা পর্যন্ত রাখা হয়, তারপর নিজে থেকেই মুছে যায়।",
+  zh: "一键将您的实时 GPS 位置发送给您选择的人——以便有人能找到您。分享期间，您的最新位置最多保存 6 小时，之后自动删除。",
+  ms: "Satu ketikan menghantar lokasi GPS langsung anda kepada orang pilihan anda — supaya seseorang boleh menemui anda. Semasa berkongsi, lokasi terkini anda disimpan sehingga 6 jam, kemudian dipadam secara automatik.",
+  th: "แตะครั้งเดียวเพื่อส่งตำแหน่ง GPS สดของคุณไปยังคนที่คุณเลือก — เพื่อให้มีคนหาคุณเจอ ขณะแชร์ ตำแหน่งล่าสุดของคุณจะถูกเก็บไว้สูงสุด 6 ชั่วโมง แล้วลบโดยอัตโนมัติ",
+  vi: "Một chạm để gửi vị trí GPS trực tiếp của bạn cho người bạn chọn — để ai đó có thể tìm thấy bạn. Khi chia sẻ, vị trí mới nhất của bạn được lưu tối đa 6 giờ, sau đó tự động xóa.",
+  id: "Satu ketukan mengirim lokasi GPS langsung Anda ke orang pilihan Anda — agar seseorang bisa menemukan Anda. Saat berbagi, lokasi terbaru Anda disimpan hingga 6 jam, lalu dihapus otomatis.",
+  my: "တစ်ချက်နှိပ်ရုံနဲ့ သင့်ရဲ့ GPS တည်နေရာအမှန်ကို သင်ရွေးတဲ့သူဆီ ပို့ပေးမယ် — တစ်ယောက်ယောက် သင့်ကိုရှာနိုင်အောင်။ မျှဝေနေစဉ် သင့်နောက်ဆုံးတည်နေရာကို ၆ နာရီအထိ သိမ်းထားပြီး အလိုအလျောက် ဖျက်ပါမယ်။",
+};
+
+export function trackDesc(lang: LangCode): string {
+  return TRACK_DESC[lang] ?? TRACK_DESC.en;
+}
+
 /** Fill {job} / {city} / {loc} placeholders in a template string. */
 export function fill(
   template: string,
