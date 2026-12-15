@@ -87,7 +87,7 @@ export function WhyItMatters() {
             key={c.title}
             className="flex flex-col rounded-2xl border border-line bg-paper/25 p-7 backdrop-blur-xl"
           >
-            <c.icon size={24} strokeWidth={1.75} color="#EA580C" />
+            <c.icon size={24} strokeWidth={2} color="#191512" />
             <TextRevealInView
               as="h3"
               per="word"
