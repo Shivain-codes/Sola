@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Siren } from "lucide-react";
-import { tr, fill, trackDesc, type LangCode } from "../lib/i18n";
+import { tr, fill, trackDesc, expandHint, type LangCode } from "../lib/i18n";
 import {
   createTracker,
   newSessionId,
@@ -141,7 +141,10 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
   async function copyLink() {
     if (phase.kind !== "ready" || !mapsLink) return;
     try {
-      await navigator.clipboard.writeText(mapsLink);
+      // Same link(s) the message carries: snapshot, plus the live one if on.
+      await navigator.clipboard.writeText(
+        liveLink ? `${mapsLink}\nLive: ${liveLink}` : mapsLink,
+      );
     } catch {
       await navigator.clipboard.writeText(msg).catch(() => {});
     }
@@ -184,6 +187,7 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
               className="w-full"
               location={cityName}
               coordinates={formatCoordinates(phase.lat, phase.lon)}
+              hint={expandHint(lang)}
             />
           </div>
           <div className="min-w-0">

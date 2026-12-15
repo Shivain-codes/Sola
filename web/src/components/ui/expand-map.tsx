@@ -7,12 +7,15 @@ interface LocationMapProps {
   location?: string
   coordinates?: string
   className?: string
+  /** Text under the collapsed card (translatable). */
+  hint?: string
 }
 
 export function LocationMap({
   location = "San Francisco, CA",
   coordinates = "37.7749° N, 122.4194° W",
   className,
+  hint = "Click to expand",
 }: LocationMapProps) {
   const [isHovered, setIsHovered] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
@@ -354,7 +357,7 @@ export function LocationMap({
         }}
         transition={{ duration: 0.2 }}
       >
-        Click to expand
+        {hint}
       </motion.p>
     </motion.div>
   )

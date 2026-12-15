@@ -51,7 +51,7 @@ const en: Record<Key, string> = {
   emgNoLoc: "(GPS unavailable — I'm in {city}, please call me)",
   emgDirTitle: "Emergency numbers",
   emgDirDesc: "One tap calls emergency services. Select a country:",
-  emgYourLocation: "Your live location",
+  emgYourLocation: "Current location",
   emgGeneral: "General",
   emgPolice: "Police",
   emgAmbulance: "Ambulance",
@@ -362,6 +362,24 @@ const TRACK_DESC: Record<LangCode, string> = {
   my: "တစ်ချက်နှိပ်ရုံနဲ့ သင့်ရဲ့ GPS တည်နေရာအမှန်ကို သင်ရွေးတဲ့သူဆီ ပို့ပေးမယ် — တစ်ယောက်ယောက် သင့်ကိုရှာနိုင်အောင်။ မျှဝေနေစဉ် သင့်နောက်ဆုံးတည်နေရာကို ၆ နာရီအထိ သိမ်းထားပြီး အလိုအလျောက် ဖျက်ပါမယ်။",
 };
 
+/** Hint under the collapsed map card. */
+const EXPAND_HINT: Record<LangCode, string> = {
+  en: "Click to expand",
+  hi: "फैलाने के लिए टैप करें",
+  ta: "விரிவாக்க தட்டவும்",
+  bn: "বড় করতে ট্যাপ করুন",
+  zh: "点击展开",
+  ms: "Ketik untuk kembangkan",
+  th: "แตะเพื่อขยาย",
+  vi: "Chạm để mở rộng",
+  id: "Ketuk untuk memperluas",
+  my: "ချဲ့ရန် နှိပ်ပါ",
+};
+
+export function expandHint(lang: LangCode): string {
+  return EXPAND_HINT[lang] ?? EXPAND_HINT.en;
+}
+
 export function trackDesc(lang: LangCode): string {
   return TRACK_DESC[lang] ?? TRACK_DESC.en;
 }
@@ -424,7 +442,7 @@ export const EMERGENCY_NUMBERS: CountryEmg[] = [
   { country: "Malaysia", code: "MY", numbers: [
     { service: "general", number: "999" } ] },
   { country: "Thailand", code: "TH", numbers: [
-    { service: "police", number: "191" }, { service: "ambulance", number: "1669" } ] },
+    { service: "police", number: "191" }, { service: "ambulance", number: "1669" }, { service: "fire", number: "199" } ] },
   { country: "Indonesia", code: "ID", numbers: [
     { service: "general", number: "112" } ] },
   { country: "Vietnam", code: "VN", numbers: [
@@ -441,9 +459,9 @@ export const EMERGENCY_NUMBERS: CountryEmg[] = [
   { country: "Sri Lanka", code: "LK", numbers: [
     { service: "police", number: "119" }, { service: "ambulance", number: "1990" } ] },
   { country: "Nepal", code: "NP", numbers: [
-    { service: "police", number: "100" }, { service: "ambulance", number: "102" } ] },
+    { service: "police", number: "100" }, { service: "ambulance", number: "102" }, { service: "fire", number: "101" } ] },
   { country: "Pakistan", code: "PK", numbers: [
-    { service: "police", number: "15" }, { service: "ambulance", number: "1122" } ] },
+    { service: "police", number: "15" }, { service: "ambulance", number: "1122" }, { service: "fire", number: "16" } ] },
   { country: "China", code: "CN", numbers: [
     { service: "police", number: "110" }, { service: "ambulance", number: "120" }, { service: "fire", number: "119" } ] },
   { country: "Japan", code: "JP", numbers: [
@@ -467,7 +485,7 @@ export const EMERGENCY_NUMBERS: CountryEmg[] = [
   { country: "Germany", code: "DE", numbers: [
     { service: "general", number: "112" } ] },
   { country: "France", code: "FR", numbers: [
-    { service: "general", number: "112" }, { service: "ambulance", number: "15" }, { service: "police", number: "17" } ] },
+    { service: "general", number: "112" }, { service: "ambulance", number: "15" }, { service: "police", number: "17" }, { service: "fire", number: "18" } ] },
   { country: "Spain", code: "ES", numbers: [
     { service: "general", number: "112" } ] },
   { country: "Italy", code: "IT", numbers: [
