@@ -146,7 +146,7 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
   return (
     <section
       aria-label="Emergency location sharing"
-      className="mt-6 rounded-2xl border border-line bg-white/80 p-5 sm:p-6"
+      className="mt-6 overflow-hidden rounded-2xl bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)] sm:p-6"
     >
       <h3 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
         <Siren size={18} strokeWidth={2.25} className="text-d-danger" />

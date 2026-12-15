@@ -16,6 +16,8 @@ import {
 } from "./lib/haze";
 import { generatePlan, type PlanResult } from "./lib/plan";
 import SafetyCard from "./components/SafetyCard";
+import EmergencyShare from "./components/EmergencyShare";
+import { detectLanguage } from "./lib/i18n";
 // Leaflet is heavy — split it out of the initial bundle; the outlook card
 // only renders after a plan with live fire data exists.
 const HazeOutlook = lazy(() => import("./components/HazeOutlook"));
@@ -60,6 +62,8 @@ export default function App() {
   const [endTime, setEndTime] = useState("17:00");
   const [age, setAge] = useState("");
   const [customOccupation, setCustomOccupation] = useState("");
+  // Emergency card language follows the device (saved choice, else browser).
+  const [lang] = useState(detectLanguage);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -396,6 +400,17 @@ export default function App() {
                 </Suspense>
               </div>
             )}
+            {/* Emergency GPS share: live map + WhatsApp/SMS link. The worker
+                taps to start, so nothing is located or sent before then. */}
+            <EmergencyShare
+              cityName={placeName ?? city}
+              jobType={
+                jobType === "Other"
+                  ? customOccupation.trim() || "outdoor worker"
+                  : jobType
+              }
+              lang={lang}
+            />
           </div>
         )}
       </section>
