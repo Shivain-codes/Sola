@@ -2,7 +2,10 @@
 //
 // Request (POST JSON):
 //   { city, jobType, shiftStart, shiftEnd, age?, customOccupation?, aqi?,
-//     hourly: [{ hour, tempC, humidity, heatIndexC, band }] }
+//     hazeScore?, hazeOutlook?, hourly: [...] }
+//
+// hazeScore is the 0–500 US AQI reading. `aqi` remains accepted as a legacy
+// alias so older deployed browser bundles keep working during rollout.
 //
 // Response (200 JSON):
 //   { plan: Plan, source: "ai" | "fallback" }
@@ -62,25 +65,30 @@ export const handler = async (event) => {
 
   const city = str(input.city) || "your city";
   const jobType = str(input.jobType) || "outdoor worker";
-  const customOccupation = str(input.customOccupation);
-  const ageNum = Number(input.age);
+  // Free text is useful for demographics, but keep it bounded before it is
+  // interpolated into a model prompt.
+  const customOccupation = str(input.customOccupation).slice(0, 80);
+  const ageValue = toFiniteNumber(input.age);
   const age =
-    Number.isFinite(ageNum) && ageNum >= 1 && ageNum <= 120
-      ? Math.round(ageNum)
+    ageValue != null &&
+    Number.isInteger(ageValue) &&
+    ageValue >= 1 &&
+    ageValue <= 120
+      ? ageValue
       : null;
   // "Other" with a custom value uses that value; "Other" left blank becomes a
   // generic "outdoor worker" so copy never reads "As a Other".
   const effectiveJob =
-    jobType === "Other"
-      ? customOccupation || "outdoor worker"
-      : jobType;
+    jobType === "Other" ? customOccupation || "outdoor worker" : jobType;
   const shiftStart = str(input.shiftStart) || "";
   const shiftEnd = str(input.shiftEnd) || "";
   const hourly = Array.isArray(input.hourly) ? input.hourly : [];
-  const aqiNum = Number(input.aqi);
-  const aqi =
-    Number.isFinite(aqiNum) && aqiNum >= 0 && aqiNum <= 500
-      ? Math.round(aqiNum)
+  // Haze is expressed on the familiar 0–500 US AQI scale. Accept the old
+  // `aqi` field as a fallback for clients deployed before `hazeScore`.
+  const hazeScoreValue = toFiniteNumber(input.hazeScore ?? input.aqi);
+  const hazeScore =
+    hazeScoreValue != null && hazeScoreValue >= 0 && hazeScoreValue <= 500
+      ? Math.round(hazeScoreValue)
       : null;
   // One-line haze early-warning summary from the frontend (NASA FIRMS).
   // Treated as untrusted display text: length-capped, never executed.
@@ -109,13 +117,20 @@ export const handler = async (event) => {
       hourly,
       peak,
       peakHumidity,
-      aqi,
+      hazeScore,
       hazeOutlook,
     });
     return resp(200, { plan, source: "ai" });
   } catch (err) {
     console.error("Bedrock/plan generation failed, using fallback:", err);
-    const plan = fallbackPlan({ jobType: effectiveJob, hourly, peak, peakHumidity, age, aqi });
+    const plan = fallbackPlan({
+      jobType: effectiveJob,
+      hourly,
+      peak,
+      peakHumidity,
+      age,
+      hazeScore,
+    });
     return resp(200, { plan, source: "fallback" });
   }
 };
@@ -133,7 +148,7 @@ async function generateWithNova({
   hourly,
   peak,
   peakHumidity,
-  aqi,
+  hazeScore,
   hazeOutlook,
 }) {
   const table = hourly
@@ -146,9 +161,9 @@ async function generateWithNova({
     .join("\n");
 
   const hazeLine =
-    aqi == null
-      ? `Haze: no air-quality data.`
-      : `Haze: US AQI ${aqi} (${aqiLabel(aqi)}).`;
+    hazeScore == null
+      ? `Haze score: no air-quality data.`
+      : `Haze score: ${hazeScore} on the 0–500 US AQI scale (${aqiLabel(hazeScore)}).`;
 
   const outlookLine =
     hazeOutlook == null
@@ -205,10 +220,10 @@ async function generateWithNova({
         ? `-   young workers need extra water reminders and shade breaks — say so.`
         : `-   give the second most important action for this worker's job.`,
     `- Line 4 MUST react to today's air:`,
-    aqi != null && aqi > 100
-      ? `-   haze is ${aqiLabel(aqi)} (AQI ${aqi}) — give mask/breathing guidance.`
-      : aqi != null
-        ? `-   air quality is ${aqiLabel(aqi)} (AQI ${aqi}) — state plainly that the air is okay today and no mask is needed.`
+    hazeScore != null && hazeScore > 100
+      ? `-   haze score is ${hazeScore} (${aqiLabel(hazeScore)} on the US AQI scale) — give mask/breathing guidance.`
+      : hazeScore != null
+        ? `-   haze score is ${hazeScore} (${aqiLabel(hazeScore)} on the US AQI scale) — state plainly that the air is okay today and no mask is needed.`
         : `-   use today's peak humidity (${peakHumidity}%): if humid, warn that sweat won't cool them; if dry, remind them they dehydrate without feeling it.`,
     `- timeline: cover EXACTLY the shift, ${shiftStart || "start"} to ` +
       `${shiftEnd || "end"} — one block per 1-2 hours, action is Work, Rest, or Hydrate. ` +
@@ -233,9 +248,8 @@ async function generateWithNova({
         `${age}, rest even if you feel fine — heat hits faster"). Do NOT repeat ` +
         `the same sentence in every block.`
       : null,
-    aqi != null && aqi > 100
-      ? `- Haze is unhealthy (AQI ${aqi}): add mask/breathing advice in one ` +
-        `timeline note.`
+    hazeScore != null && hazeScore > 100
+      ? `- Haze score is ${hazeScore} on the US AQI scale (${aqiLabel(hazeScore)}): add mask/breathing advice in one timeline note.`
       : null,
     hazeOutlook != null
       ? `- A haze outlook line is given above (live fire data). If it says ` +
@@ -320,7 +334,7 @@ function parsePlan(text) {
 // Fallback — deterministic plan built from the bands. Never a blank screen.
 // ---------------------------------------------------------------------------
 
-function fallbackPlan({ jobType, hourly, peak, peakHumidity, age, aqi }) {
+function fallbackPlan({ jobType, hourly, peak, peakHumidity, age, hazeScore }) {
   const maxHi = Math.max(...hourly.map((h) => h.heatIndexC));
   const worstBand = bandForC(maxHi);
   const senior = age != null && age >= 60;
@@ -340,8 +354,8 @@ function fallbackPlan({ jobType, hourly, peak, peakHumidity, age, aqi }) {
       : age != null
         ? `At ${age}, set a timer if you can — it's easy to lose track of water when you're busy.`
         : `If you stop sweating or feel dizzy, stop work and cool down right away.`,
-    aqi != null && aqi > 100
-      ? `Haze is ${aqiLabel(aqi).toLowerCase()} (AQI ${aqi}) — wear a mask outdoors and breathe through your nose.`
+    hazeScore != null && hazeScore > 100
+      ? `Haze score is ${hazeScore} on the US AQI scale (${aqiLabel(hazeScore).toLowerCase()}) — wear a mask outdoors and breathe through your nose.`
       : peakHum != null && peakHum >= 70
         ? `Humidity hits ${peakHum}% — sweat won't cool you well today, so shade breaks matter more.`
         : `Dry heat dehydrates silently — sip water steadily even if you don't feel sweaty.`,
@@ -451,6 +465,14 @@ function hourLabel(hour) {
 function asStringArray(v) {
   if (!Array.isArray(v)) return [];
   return v.map((x) => str(x)).filter(Boolean);
+}
+
+/** Parse a finite number from JSON number/string input; reject blanks/junk. */
+function toFiniteNumber(v) {
+  if (typeof v !== "number" && typeof v !== "string") return null;
+  if (typeof v === "string" && !v.trim()) return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
 }
 
 function str(v) {

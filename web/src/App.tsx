@@ -46,6 +46,13 @@ const JOB_TYPES = [
   "Other",
 ];
 
+/** Optional whole-year age; blank or invalid values stay out of the plan. */
+function parseAge(value: string): number | undefined {
+  if (!value.trim()) return undefined;
+  const age = Number(value);
+  return Number.isInteger(age) && age >= 1 && age <= 120 ? age : undefined;
+}
+
 export default function App() {
   const [city, setCity] = useState("");
   const [jobType, setJobType] = useState(JOB_TYPES[0]);
@@ -137,9 +144,7 @@ export default function App() {
       setPlaceName(geo.name);
       setShiftHours(slice);
 
-      const parsedAge = Number.parseInt(age, 10);
-      const ageOk =
-        Number.isFinite(parsedAge) && parsedAge >= 1 && parsedAge <= 120;
+      const parsedAge = parseAge(age);
 
       const result = await generatePlan({
         city: geo.name,
@@ -147,10 +152,11 @@ export default function App() {
         shiftStart: startTime,
         shiftEnd: endTime,
         hours: slice,
-        age: ageOk ? parsedAge : undefined,
+        age: parsedAge,
         customOccupation:
           jobType === "Other" ? customOccupation.trim() : undefined,
         aqi: aq?.aqi ?? undefined,
+        hazeScore: aq?.hazeScore ?? undefined,
         hazeOutlook:
           haze.status === "fires"
             ? summarizeHazeOutlook(haze.outlook)
@@ -169,6 +175,7 @@ export default function App() {
   }
 
   const hasPlan = planResult && shiftHours.length > 0;
+  const workerAge = parseAge(age);
 
   // Sky follows the haze of the submitted plan's AQI, else clear sky.
   const sky = skyForAqi(airQuality?.aqi ?? null);
@@ -375,10 +382,7 @@ export default function App() {
               hours={shiftHours}
               airQuality={airQuality}
               cityName={placeName ?? city}
-              age={(() => {
-                const n = Number.parseInt(age, 10);
-                return Number.isFinite(n) && n >= 1 && n <= 120 ? n : undefined;
-              })()}
+              age={workerAge}
             />
             {hazeResult && hazeResult.status !== "unavailable" && cityCoords && (
               <div className="mt-6">

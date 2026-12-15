@@ -30,10 +30,14 @@ export async function generatePlan(args: {
   shiftStart: string;
   shiftEnd: string;
   hours: HourlyHeat[];
+  /** Worker age, whole years (optional, 1–120). */
   age?: number;
+  /** Custom occupation when jobType is "Other" (optional). */
   customOccupation?: string;
-  /** US AQI at plan time (optional) — lets the plan mention haze. */
+  /** US AQI at plan time (optional) — retained for API compatibility. */
   aqi?: number;
+  /** Haze score on the 0–500 US AQI scale (optional). */
+  hazeScore?: number;
   /** One-line haze early-warning summary (optional) — from NASA FIRMS data. */
   hazeOutlook?: string;
 }): Promise<PlanResult> {
@@ -48,14 +52,27 @@ export async function generatePlan(args: {
     jobType: args.jobType,
     shiftStart: args.shiftStart,
     shiftEnd: args.shiftEnd,
-    ...(typeof args.age === "number" && Number.isFinite(args.age)
+    ...(typeof args.age === "number" &&
+    Number.isInteger(args.age) &&
+    args.age >= 1 &&
+    args.age <= 120
       ? { age: args.age }
       : {}),
-    ...(typeof args.customOccupation === "string" && args.customOccupation
-      ? { customOccupation: args.customOccupation }
+    ...(typeof args.customOccupation === "string" &&
+    args.customOccupation.trim()
+      ? { customOccupation: args.customOccupation.trim().slice(0, 80) }
       : {}),
-    ...(typeof args.aqi === "number" && Number.isFinite(args.aqi)
+    ...(typeof args.aqi === "number" &&
+    Number.isFinite(args.aqi) &&
+    args.aqi >= 0 &&
+    args.aqi <= 500
       ? { aqi: Math.round(args.aqi) }
+      : {}),
+    ...(typeof args.hazeScore === "number" &&
+    Number.isFinite(args.hazeScore) &&
+    args.hazeScore >= 0 &&
+    args.hazeScore <= 500
+      ? { hazeScore: Math.round(args.hazeScore) }
       : {}),
     ...(typeof args.hazeOutlook === "string" && args.hazeOutlook
       ? { hazeOutlook: args.hazeOutlook }
