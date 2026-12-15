@@ -17,6 +17,7 @@ import {
   trackingEnabled,
   type Tracker,
 } from "../lib/tracking";
+import { distanceMeters, reverseArea } from "../lib/area";
 import { LocationMap } from "./ui/expand-map";
 import { SolaButton } from "./ui/SolaButton";
 
@@ -56,6 +57,17 @@ function isIOS(): boolean {
  */
 export default function EmergencyShare({ cityName, jobType, lang }: Props) {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
+  // Live area name for the GPS fix ("Bayfront, Singapore"), reverse-geocoded
+  // after the tap. Null until the first lookup lands; the searched city is
+  // shown meanwhile. Kept across fixes so the label never flickers.
+  const [area, setArea] = useState<string | null>(null);
+  const lastGeocode = useRef<{
+    lat: number;
+    lon: number;
+    at: number;
+    lang: LangCode;
+  } | null>(null);
+  const geocodeBusy = useRef(false);
   const watchId = useRef<number | null>(null);
   const tracker = useRef<Tracker | null>(null);
   const sessionId = useRef<string | null>(null);
@@ -87,6 +99,9 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
       return;
     }
     setPhase({ kind: "locating" });
+    // Fresh tap: geocode the first fix immediately, don't wait out the
+    // throttle from an earlier session.
+    lastGeocode.current = null;
     stopWatch();
     // Tapping "Share my location" is the consent to upload (if enabled).
     sessionId.current = trackingEnabled ? newSessionId() : null;
@@ -126,6 +141,35 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
     );
   }
 
+  // Name the area the worker is actually in, and keep it current as they
+  // move. Consent: this only runs once phase is "ready", i.e. after the
+  // tap. Throttle: re-geocode only after moving >150 m AND at least 30 s
+  // since the last lookup (first fix is immediate). The old label stays
+  // on screen until a new one arrives, so there is no flicker, and a
+  // failed lookup changes nothing — share buttons never wait on this.
+  const readyLat = phase.kind === "ready" ? phase.lat : null;
+  const readyLon = phase.kind === "ready" ? phase.lon : null;
+  useEffect(() => {
+    if (readyLat == null || readyLon == null || geocodeBusy.current) return;
+    const last = lastGeocode.current;
+    // A language switch re-names the area right away; movement alone
+    // must clear both the distance and time throttle.
+    if (last && last.lang === lang) {
+      const moved = distanceMeters(last.lat, last.lon, readyLat, readyLon);
+      const waited = Date.now() - last.at;
+      if (moved <= 150 || waited < 30_000) return;
+    }
+    geocodeBusy.current = true;
+    lastGeocode.current = { lat: readyLat, lon: readyLon, at: Date.now(), lang };
+    reverseArea(readyLat, readyLon, lang)
+      .then((label) => {
+        if (label) setArea(label);
+      })
+      .finally(() => {
+        geocodeBusy.current = false;
+      });
+  }, [readyLat, readyLon, lang]);
+
   const mapsLink =
     phase.kind === "ready"
       ? `https://maps.google.com/?q=${phase.lat.toFixed(5)},${phase.lon.toFixed(5)}`
@@ -137,10 +181,10 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
   const msg = fill(tr(lang, "emgMsg"), {
     job: jobType.toLowerCase(),
     city: cityName,
+    // Area name first so the contact reads where the worker is before
+    // tapping the link: "I'm here: Bayfront, Singapore\n<maps link>".
     loc: mapsLink
-      ? liveLink
-        ? `${mapsLink}\nLive: ${liveLink}`
-        : mapsLink
+      ? `${area ? `${area}\n` : ""}${mapsLink}${liveLink ? `\nLive: ${liveLink}` : ""}`
       : fill(tr(lang, "emgNoLoc"), { city: cityName }),
   });
   const waHref = `https://wa.me/?text=${encodeURIComponent(msg)}`;
@@ -198,10 +242,15 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
             {/* Tap the card to expand it into the map view. */}
             <LocationMap
               className="w-full"
-              location={cityName}
+              location={area ?? cityName}
               coordinates={formatCoordinates(phase.lat, phase.lon)}
               hint={expandHint(lang)}
             />
+            {area && (
+              <p className="-mt-3 text-[10px] text-ink-soft/70">
+                Area © OpenStreetMap contributors
+              </p>
+            )}
           </div>
           <div className="min-w-0">
             <p className="rounded-xl bg-white/25 p-4 text-[14px] leading-relaxed whitespace-pre-line break-words text-ink border border-white/50">

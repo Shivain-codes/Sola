@@ -31,7 +31,7 @@ type Key =
 
 const en: Record<Key, string> = {
   emgTitle: "Emergency",
-  emgDesc: "Send your location to someone you trust. Nothing is stored.",
+  emgDesc: "Send your location to someone you trust. Your GPS is used only to name your area. Nothing is stored.",
   emgShare: "Share my location",
   emgLocating: "Finding you…",
   emgWa: "WhatsApp",
@@ -61,7 +61,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
   en,
   hi: {
     emgTitle: "आपातकाल",
-    emgDesc: "अपनी लोकेशन किसी भरोसेमंद व्यक्ति को भेजें। कुछ भी सेव नहीं होता।",
+    emgDesc: "अपनी लोकेशन किसी भरोसेमंद व्यक्ति को भेजें। GPS सिर्फ़ आपका इलाक़ा बताने के लिए है। कुछ भी सेव नहीं होता।",
     emgShare: "मेरी लोकेशन भेजें",
     emgLocating: "आपको ढूंढ रहे हैं…",
     emgWa: "WhatsApp",
@@ -88,7 +88,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
   },
   ta: {
     emgTitle: "அவசரம்",
-    emgDesc: "உங்கள் இருப்பிடத்தை நம்பிக்கையான ஒருவருக்கு அனுப்புங்கள். எதுவும் சேமிக்கப்படாது.",
+    emgDesc: "உங்கள் இருப்பிடத்தை நம்பிக்கையான ஒருவருக்கு அனுப்புங்கள். GPS உங்கள் பகுதியைச் சொல்ல மட்டுமே. எதுவும் சேமிக்கப்படாது.",
     emgShare: "என் இருப்பிடத்தை அனுப்பு",
     emgLocating: "உங்களைத் தேடுகிறோம்…",
     emgWa: "WhatsApp",
@@ -115,7 +115,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
   },
   bn: {
     emgTitle: "জরুরি",
-    emgDesc: "আপনার অবস্থান বিশ্বস্ত কাউকে পাঠান। কিছুই সংরক্ষণ করা হয় না।",
+    emgDesc: "আপনার অবস্থান বিশ্বস্ত কাউকে পাঠান। GPS শুধু আপনার এলাকার নামের জন্য। কিছুই সংরক্ষণ করা হয় না।",
     emgShare: "আমার অবস্থান পাঠান",
     emgLocating: "আপনাকে খুঁজছি…",
     emgWa: "WhatsApp",
@@ -142,7 +142,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
   },
   zh: {
     emgTitle: "紧急情况",
-    emgDesc: "把您的位置发给信任的人。不会保存任何信息。",
+    emgDesc: "把您的位置发给信任的人。GPS 只用来显示您所在的区域。不会保存任何信息。",
     emgShare: "发送我的位置",
     emgLocating: "正在找您…",
     emgWa: "WhatsApp",
@@ -169,7 +169,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
   },
   ms: {
     emgTitle: "Kecemasan",
-    emgDesc: "Hantar lokasi anda kepada orang yang anda percaya. Tiada apa disimpan.",
+    emgDesc: "Hantar lokasi anda kepada orang yang anda percaya. GPS hanya untuk menamakan kawasan anda. Tiada apa disimpan.",
     emgShare: "Hantar lokasi saya",
     emgLocating: "Mencari anda…",
     emgWa: "WhatsApp",
@@ -196,7 +196,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
   },
   th: {
     emgTitle: "ฉุกเฉิน",
-    emgDesc: "ส่งตำแหน่งของคุณให้คนที่คุณไว้ใจ ไม่มีการเก็บข้อมูลใดๆ",
+    emgDesc: "ส่งตำแหน่งของคุณให้คนที่คุณไว้ใจ GPS ใช้บอกชื่อย่านของคุณเท่านั้น ไม่มีการเก็บข้อมูลใดๆ",
     emgShare: "ส่งตำแหน่งของฉัน",
     emgLocating: "กำลังหาคุณ…",
     emgWa: "WhatsApp",
@@ -223,7 +223,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
   },
   vi: {
     emgTitle: "Khẩn cấp",
-    emgDesc: "Gửi vị trí của bạn cho người bạn tin tưởng. Không lưu trữ gì cả.",
+    emgDesc: "Gửi vị trí của bạn cho người bạn tin tưởng. GPS chỉ để hiện tên khu vực của bạn. Không lưu trữ gì cả.",
     emgShare: "Gửi vị trí của tôi",
     emgLocating: "Đang tìm bạn…",
     emgWa: "WhatsApp",
@@ -250,7 +250,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
   },
   id: {
     emgTitle: "Darurat",
-    emgDesc: "Kirim lokasi Anda ke orang yang Anda percaya. Tidak ada yang disimpan.",
+    emgDesc: "Kirim lokasi Anda ke orang yang Anda percaya. GPS hanya untuk menyebut area Anda. Tidak ada yang disimpan.",
     emgShare: "Kirim lokasi saya",
     emgLocating: "Mencari Anda…",
     emgWa: "WhatsApp",
@@ -277,7 +277,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
   },
   my: {
     emgTitle: "အရေးပေါ်",
-    emgDesc: "သင့်တည်နေရာကို ယုံကြည်ရတဲ့သူဆီ ပို့ပါ။ ဘာမှ မသိမ်းထားဘူး။",
+    emgDesc: "သင့်တည်နေရာကို ယုံကြည်ရတဲ့သူဆီ ပို့ပါ။ GPS က သင့်ရပ်ကွက်အမည်အတွက်သာ။ ဘာမှ မသိမ်းထားဘူး။",
     emgShare: "ကျွန်တော့်တည်နေရာ ပို့မယ်",
     emgLocating: "သင့်ကို ရှာနေတယ်…",
     emgWa: "WhatsApp",
@@ -1814,16 +1814,16 @@ export function tr(lang: LangCode, key: Key | SiteKey): string {
  * would be false then. Keep "6 hours" in sync with TRACK_TTL_SECONDS.
  */
 const TRACK_DESC: Record<LangCode, string> = {
-  en: "Send your location to someone you trust. We keep your latest spot for up to 6 hours, then delete it.",
-  hi: "अपनी लोकेशन किसी भरोसेमंद व्यक्ति को भेजें। आपकी ताज़ा लोकेशन 6 घंटे तक रहती है, फिर हट जाती है।",
-  ta: "உங்கள் இருப்பிடத்தை நம்பிக்கையான ஒருவருக்கு அனுப்புங்கள். உங்கள் சமீபத்திய இடம் 6 மணி நேரம் வரை இருக்கும், பின்னர் நீக்கப்படும்.",
-  bn: "আপনার অবস্থান বিশ্বস্ত কাউকে পাঠান। আপনার সর্বশেষ অবস্থান ৬ ঘণ্টা পর্যন্ত থাকে, তারপর মুছে যায়।",
-  zh: "把您的位置发给信任的人。我们最多保存您最新位置 6 小时，之后删除。",
-  ms: "Hantar lokasi anda kepada orang yang anda percaya. Lokasi terkini anda disimpan sehingga 6 jam, kemudian dipadam.",
-  th: "ส่งตำแหน่งของคุณให้คนที่คุณไว้ใจ เราเก็บตำแหน่งล่าสุดของคุณไว้สูงสุด 6 ชั่วโมง แล้วลบออก",
-  vi: "Gửi vị trí của bạn cho người bạn tin tưởng. Vị trí mới nhất của bạn được lưu tối đa 6 giờ, sau đó bị xóa.",
-  id: "Kirim lokasi Anda ke orang yang Anda percaya. Lokasi terbaru Anda disimpan hingga 6 jam, lalu dihapus.",
-  my: "သင့်တည်နေရာကို ယုံကြည်ရတဲ့သူဆီ ပို့ပါ။ သင့်နောက်ဆုံးနေရာကို ၆ နာရီအထိ သိမ်းထားပြီး ဖျက်ပါမယ်။",
+  en: "Send your location to someone you trust. Your GPS names your area, and we keep your latest spot for up to 6 hours, then delete it.",
+  hi: "अपनी लोकेशन किसी भरोसेमंद व्यक्ति को भेजें। GPS आपका इलाक़ा बताता है, और आपकी ताज़ा लोकेशन 6 घंटे तक रहती है, फिर हट जाती है।",
+  ta: "உங்கள் இருப்பிடத்தை நம்பிக்கையான ஒருவருக்கு அனுப்புங்கள். GPS உங்கள் பகுதியைச் சொல்லும், உங்கள் சமீபத்திய இடம் 6 மணி நேரம் வரை இருக்கும், பின்னர் நீக்கப்படும்.",
+  bn: "আপনার অবস্থান বিশ্বস্ত কাউকে পাঠান। GPS আপনার এলাকার নাম বলে, আর সর্বশেষ অবস্থান ৬ ঘণ্টা পর্যন্ত থাকে, তারপর মুছে যায়।",
+  zh: "把您的位置发给信任的人。GPS 显示您所在的区域，我们最多保存您最新位置 6 小时，之后删除。",
+  ms: "Hantar lokasi anda kepada orang yang anda percaya. GPS menamakan kawasan anda, dan lokasi terkini anda disimpan sehingga 6 jam, kemudian dipadam.",
+  th: "ส่งตำแหน่งของคุณให้คนที่คุณไว้ใจ GPS บอกชื่อย่านของคุณ และเราเก็บตำแหน่งล่าสุดไว้สูงสุด 6 ชั่วโมง แล้วลบออก",
+  vi: "Gửi vị trí của bạn cho người bạn tin tưởng. GPS hiện tên khu vực của bạn, vị trí mới nhất được lưu tối đa 6 giờ, sau đó bị xóa.",
+  id: "Kirim lokasi Anda ke orang yang Anda percaya. GPS menyebut area Anda, dan lokasi terbaru disimpan hingga 6 jam, lalu dihapus.",
+  my: "သင့်တည်နေရာကို ယုံကြည်ရတဲ့သူဆီ ပို့ပါ။ GPS က သင့်ရပ်ကွက်အမည်ကို ပြပြီး နောက်ဆုံးနေရာကို ၆ နာရီအထိ သိမ်းထားကာ ဖျက်ပါမယ်။",
 };
 
 /** Hint under the collapsed map card. */
