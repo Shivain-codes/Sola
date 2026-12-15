@@ -399,6 +399,15 @@ export function saveLanguage(code: LangCode) {
   }
 }
 
+/** True once the user has picked a language (so it is no longer "auto"). */
+export function hasSavedLanguage(): boolean {
+  try {
+    return localStorage.getItem(LANG_KEY) != null;
+  } catch {
+    return false;
+  }
+}
+
 /* ---------------- Emergency numbers directory ---------------- */
 
 export type EmgService = "general" | "police" | "ambulance" | "fire";
@@ -423,7 +432,8 @@ export const EMERGENCY_NUMBERS: CountryEmg[] = [
   { country: "Philippines", code: "PH", numbers: [
     { service: "general", number: "911" } ] },
   { country: "India", code: "IN", numbers: [
-    { service: "general", number: "112" }, { service: "ambulance", number: "102" } ] },
+    { service: "general", number: "112" }, { service: "police", number: "100" },
+    { service: "ambulance", number: "108" }, { service: "fire", number: "101" } ] },
   { country: "Bangladesh", code: "BD", numbers: [
     { service: "general", number: "999" } ] },
   { country: "Myanmar", code: "MM", numbers: [
