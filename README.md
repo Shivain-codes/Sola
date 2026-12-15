@@ -86,8 +86,12 @@ Sola is built on AWS end to end. Three services, each doing one job:
 
 Flow: **Amplify** serves the app → the browser POSTs the computed heat data to
 the **Lambda** Function URL → Lambda calls **Bedrock Nova Lite** and returns the
-plan. No API Gateway, no database, no auth — the Function URL is the whole
-backend surface.
+plan. By default there is no database and no auth — the Function URL is the
+whole backend surface.
+
+**Optional: live emergency location** (`lambda/trackLocation/`, off unless
+`VITE_TRACK_URL` is set) adds a second Lambda and one **DynamoDB** table. See
+[Emergency features](#emergency-features).
 
 ---
 
@@ -141,6 +145,10 @@ The browser POSTs the computed hourly heat data; Nova writes the plan from it.
   "jobType": "Construction worker",
   "shiftStart": "09:00",
   "shiftEnd": "17:00",
+  "age": 45,                          // optional, whole years 1-120
+  "customOccupation": "Solar panel cleaner", // optional, used when jobType is "Other" (max 80 chars)
+  "hazeScore": 62,                    // optional, 0-500 US AQI scale ("aqi" still accepted)
+  "hazeOutlook": "…",                 // optional, one-line NASA FIRMS fire/smoke summary
   "hourly": [
     { "hour": 9, "tempC": 30, "humidity": 60, "heatIndexC": 33, "band": "Extreme caution" }
   ]
@@ -159,10 +167,33 @@ The browser POSTs the computed hourly heat data; Nova writes the plan from it.
 
 ---
 
+## Emergency features
+
+Shown under the safety plan:
+
+- **Share my location.** One tap gets the phone's GPS position and shows it on
+  an expandable map card. The worker sends a map link by WhatsApp, SMS or copy.
+  By default nothing is stored.
+- **Live link (optional).** With `VITE_TRACK_URL` set, the same tap also
+  uploads only the **latest** position to the `trackLocation` Lambda, keyed by a
+  random 128-bit session ID (no accounts). The worker's contact opens
+  `…?s=<ID>` and is redirected to a map. Records need explicit consent, expire
+  after 6 hours and are deleted when sharing stops. A website can't track in
+  the background, so updates only flow while the page is open. Setup:
+  [DEPLOY.md](./DEPLOY.md#3-optional-emergency-live-location--tracklocation).
+- **Emergency numbers.** One-tap `tel:` links for police, ambulance and fire,
+  preselected for the searched city's country (or left blank if the country
+  isn't in the list, rather than guessing). Numbers live in
+  `web/src/lib/i18n.ts`; check them against an official source before adding.
+- **Language.** The emergency cards are translated into 10 languages. The
+  language follows the device until the worker picks one; the choice is saved
+  in the browser (`localStorage`). The rest of the site is English only.
+
 ## Scope
 
 One feature, done well: **city + shift in → safety plan out.** No auth, no
-database, no push notifications, no language toggle. Deliberately cut.
+push notifications, no user database. Deliberately cut. The only server-side
+storage is the optional, short-lived emergency location above.
 
 ## A note on where Sola comes from
 

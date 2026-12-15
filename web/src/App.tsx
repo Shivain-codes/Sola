@@ -16,6 +16,14 @@ import {
 } from "./lib/haze";
 import { generatePlan, type PlanResult } from "./lib/plan";
 import SafetyCard from "./components/SafetyCard";
+import EmergencyShare from "./components/EmergencyShare";
+import EmergencyNumbers from "./components/EmergencyNumbers";
+import {
+  detectLanguage,
+  hasSavedLanguage,
+  saveLanguage,
+  type LangCode,
+} from "./lib/i18n";
 // Leaflet is heavy — split it out of the initial bundle; the outlook card
 // only renders after a plan with live fire data exists.
 const HazeOutlook = lazy(() => import("./components/HazeOutlook"));
@@ -60,6 +68,9 @@ export default function App() {
   const [endTime, setEndTime] = useState("17:00");
   const [age, setAge] = useState("");
   const [customOccupation, setCustomOccupation] = useState("");
+  // Emergency cards: language follows the device until the worker picks one.
+  const [lang, setLang] = useState(detectLanguage);
+  const [langIsAuto, setLangIsAuto] = useState(() => !hasSavedLanguage());
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -396,6 +407,28 @@ export default function App() {
                 </Suspense>
               </div>
             )}
+            {/* Emergency GPS share: live map + WhatsApp/SMS link. The worker
+                taps to start, so nothing is located or sent before then. */}
+            <EmergencyShare
+              cityName={placeName ?? city}
+              jobType={
+                jobType === "Other"
+                  ? customOccupation.trim() || "outdoor worker"
+                  : jobType
+              }
+              lang={lang}
+            />
+            <EmergencyNumbers
+              key={placeName ?? ""}
+              placeName={placeName}
+              lang={lang}
+              langIsAuto={langIsAuto}
+              onLangChange={(code: LangCode) => {
+                setLang(code);
+                setLangIsAuto(false);
+                saveLanguage(code);
+              }}
+            />
           </div>
         )}
       </section>

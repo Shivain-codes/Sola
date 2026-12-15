@@ -59,7 +59,9 @@ export async function geocodeCity(city: string): Promise<GeoResult> {
   const first = data?.results?.[0];
   if (!first) throw new Error(`Could not find a city named "${city}"`);
   const name = [first.name, first.admin1, first.country]
-    .filter(Boolean)
+    // Drop repeats so "Singapore, Singapore, Singapore" becomes "Singapore".
+    // The country stays last, which EmergencyNumbers relies on.
+    .filter((part, i, all) => Boolean(part) && all.indexOf(part) === i)
     .join(", ");
   return { lat: first.latitude, lon: first.longitude, name };
 }

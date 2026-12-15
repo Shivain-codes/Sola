@@ -51,7 +51,7 @@ const en: Record<Key, string> = {
   emgNoLoc: "(GPS unavailable — I'm in {city}, please call me)",
   emgDirTitle: "Emergency numbers",
   emgDirDesc: "One tap calls emergency services. Select a country:",
-  emgYourLocation: "Your live location",
+  emgYourLocation: "Current location",
   emgGeneral: "General",
   emgPolice: "Police",
   emgAmbulance: "Ambulance",
@@ -344,6 +344,46 @@ export function tr(lang: LangCode, key: Key): string {
   return STRINGS[lang]?.[key] ?? STRINGS.en[key];
 }
 
+/**
+ * Description shown INSTEAD of emgDesc when live emergency tracking is on
+ * (VITE_TRACK_URL set). emgDesc says "nothing is tracked or stored", which
+ * would be false then. Keep "6 hours" in sync with TRACK_TTL_SECONDS.
+ */
+const TRACK_DESC: Record<LangCode, string> = {
+  en: "One tap sends your live GPS location to whoever you choose — so someone can find you. While you share, your latest location is kept for up to 6 hours, then deleted automatically.",
+  hi: "एक टैप में आपकी लाइव GPS लोकेशन आपके चुने हुए व्यक्ति को भेजी जाएगी — ताकि कोई आपको ढूंढ सके। शेयर करते समय आपकी ताज़ा लोकेशन 6 घंटे तक सहेजी जाती है, फिर अपने-आप हट जाती है।",
+  ta: "ஒரே தட்டலில் உங்கள் நேரடி GPS இருப்பிடம் நீங்கள் தேர்ந்த நபருக்கு அனுப்பப்படும் — யாராவது உங்களைக் கண்டுபிடிக்க. பகிரும் போது உங்கள் சமீபத்திய இருப்பிடம் 6 மணி நேரம் வரை சேமிக்கப்பட்டு, பின்னர் தானாக நீக்கப்படும்.",
+  bn: "এক ট্যাপে আপনার লাইভ GPS অবস্থান আপনার পছন্দের ব্যক্তির কাছে পাঠানো হবে — যাতে কেউ আপনাকে খুঁজে পায়। শেয়ার করার সময় আপনার সর্বশেষ লোকেশন ৬ ঘণ্টা পর্যন্ত রাখা হয়, তারপর নিজে থেকেই মুছে যায়।",
+  zh: "一键将您的实时 GPS 位置发送给您选择的人——以便有人能找到您。分享期间，您的最新位置最多保存 6 小时，之后自动删除。",
+  ms: "Satu ketikan menghantar lokasi GPS langsung anda kepada orang pilihan anda — supaya seseorang boleh menemui anda. Semasa berkongsi, lokasi terkini anda disimpan sehingga 6 jam, kemudian dipadam secara automatik.",
+  th: "แตะครั้งเดียวเพื่อส่งตำแหน่ง GPS สดของคุณไปยังคนที่คุณเลือก — เพื่อให้มีคนหาคุณเจอ ขณะแชร์ ตำแหน่งล่าสุดของคุณจะถูกเก็บไว้สูงสุด 6 ชั่วโมง แล้วลบโดยอัตโนมัติ",
+  vi: "Một chạm để gửi vị trí GPS trực tiếp của bạn cho người bạn chọn — để ai đó có thể tìm thấy bạn. Khi chia sẻ, vị trí mới nhất của bạn được lưu tối đa 6 giờ, sau đó tự động xóa.",
+  id: "Satu ketukan mengirim lokasi GPS langsung Anda ke orang pilihan Anda — agar seseorang bisa menemukan Anda. Saat berbagi, lokasi terbaru Anda disimpan hingga 6 jam, lalu dihapus otomatis.",
+  my: "တစ်ချက်နှိပ်ရုံနဲ့ သင့်ရဲ့ GPS တည်နေရာအမှန်ကို သင်ရွေးတဲ့သူဆီ ပို့ပေးမယ် — တစ်ယောက်ယောက် သင့်ကိုရှာနိုင်အောင်။ မျှဝေနေစဉ် သင့်နောက်ဆုံးတည်နေရာကို ၆ နာရီအထိ သိမ်းထားပြီး အလိုအလျောက် ဖျက်ပါမယ်။",
+};
+
+/** Hint under the collapsed map card. */
+const EXPAND_HINT: Record<LangCode, string> = {
+  en: "Click to expand",
+  hi: "फैलाने के लिए टैप करें",
+  ta: "விரிவாக்க தட்டவும்",
+  bn: "বড় করতে ট্যাপ করুন",
+  zh: "点击展开",
+  ms: "Ketik untuk kembangkan",
+  th: "แตะเพื่อขยาย",
+  vi: "Chạm để mở rộng",
+  id: "Ketuk untuk memperluas",
+  my: "ချဲ့ရန် နှိပ်ပါ",
+};
+
+export function expandHint(lang: LangCode): string {
+  return EXPAND_HINT[lang] ?? EXPAND_HINT.en;
+}
+
+export function trackDesc(lang: LangCode): string {
+  return TRACK_DESC[lang] ?? TRACK_DESC.en;
+}
+
 /** Fill {job} / {city} / {loc} placeholders in a template string. */
 export function fill(
   template: string,
@@ -377,6 +417,15 @@ export function saveLanguage(code: LangCode) {
   }
 }
 
+/** True once the user has picked a language (so it is no longer "auto"). */
+export function hasSavedLanguage(): boolean {
+  try {
+    return localStorage.getItem(LANG_KEY) != null;
+  } catch {
+    return false;
+  }
+}
+
 /* ---------------- Emergency numbers directory ---------------- */
 
 export type EmgService = "general" | "police" | "ambulance" | "fire";
@@ -393,7 +442,7 @@ export const EMERGENCY_NUMBERS: CountryEmg[] = [
   { country: "Malaysia", code: "MY", numbers: [
     { service: "general", number: "999" } ] },
   { country: "Thailand", code: "TH", numbers: [
-    { service: "police", number: "191" }, { service: "ambulance", number: "1669" } ] },
+    { service: "police", number: "191" }, { service: "ambulance", number: "1669" }, { service: "fire", number: "199" } ] },
   { country: "Indonesia", code: "ID", numbers: [
     { service: "general", number: "112" } ] },
   { country: "Vietnam", code: "VN", numbers: [
@@ -401,7 +450,8 @@ export const EMERGENCY_NUMBERS: CountryEmg[] = [
   { country: "Philippines", code: "PH", numbers: [
     { service: "general", number: "911" } ] },
   { country: "India", code: "IN", numbers: [
-    { service: "general", number: "112" }, { service: "ambulance", number: "102" } ] },
+    { service: "general", number: "112" }, { service: "police", number: "100" },
+    { service: "ambulance", number: "108" }, { service: "fire", number: "101" } ] },
   { country: "Bangladesh", code: "BD", numbers: [
     { service: "general", number: "999" } ] },
   { country: "Myanmar", code: "MM", numbers: [
@@ -409,9 +459,9 @@ export const EMERGENCY_NUMBERS: CountryEmg[] = [
   { country: "Sri Lanka", code: "LK", numbers: [
     { service: "police", number: "119" }, { service: "ambulance", number: "1990" } ] },
   { country: "Nepal", code: "NP", numbers: [
-    { service: "police", number: "100" }, { service: "ambulance", number: "102" } ] },
+    { service: "police", number: "100" }, { service: "ambulance", number: "102" }, { service: "fire", number: "101" } ] },
   { country: "Pakistan", code: "PK", numbers: [
-    { service: "police", number: "15" }, { service: "ambulance", number: "1122" } ] },
+    { service: "police", number: "15" }, { service: "ambulance", number: "1122" }, { service: "fire", number: "16" } ] },
   { country: "China", code: "CN", numbers: [
     { service: "police", number: "110" }, { service: "ambulance", number: "120" }, { service: "fire", number: "119" } ] },
   { country: "Japan", code: "JP", numbers: [
@@ -435,7 +485,7 @@ export const EMERGENCY_NUMBERS: CountryEmg[] = [
   { country: "Germany", code: "DE", numbers: [
     { service: "general", number: "112" } ] },
   { country: "France", code: "FR", numbers: [
-    { service: "general", number: "112" }, { service: "ambulance", number: "15" }, { service: "police", number: "17" } ] },
+    { service: "general", number: "112" }, { service: "ambulance", number: "15" }, { service: "police", number: "17" }, { service: "fire", number: "18" } ] },
   { country: "Spain", code: "ES", numbers: [
     { service: "general", number: "112" } ] },
   { country: "Italy", code: "IT", numbers: [
