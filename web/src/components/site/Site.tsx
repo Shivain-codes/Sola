@@ -5,6 +5,7 @@ import { spring } from "../ui/motion";
 import { TextRevealInView } from "../ui/text-reveal";
 import NavigationBar from "../ui/navigation-bar";
 import { Footer7 } from "../ui/footer-7";
+import { tr, type LangCode } from "../../lib/i18n";
 
 const SCROLL = (id: string) => (e: React.MouseEvent) => {
   e.preventDefault();
@@ -13,13 +14,19 @@ const SCROLL = (id: string) => (e: React.MouseEvent) => {
 
 /* ---------------- Header (scrolls away with the page) ---------------- */
 
-export function SiteNav() {
-  return <NavigationBar />;
+export function SiteNav({
+  lang,
+  onLangChange,
+}: {
+  lang: LangCode;
+  onLangChange: (code: LangCode) => void;
+}) {
+  return <NavigationBar lang={lang} onLangChange={onLangChange} />;
 }
 
 /* ---------------- CTA band (transparent, text + button only) ---------------- */
 
-export function CtaBand() {
+export function CtaBand({ lang }: { lang: LangCode }) {
   return (
     <section className="relative">
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-16 sm:flex-row sm:items-center sm:justify-between">
@@ -30,14 +37,14 @@ export function CtaBand() {
           speedReveal={1.3}
           className="font-display text-[clamp(1.75rem,5vw,2.75rem)] leading-[1.02] text-ink"
         >
-          Don&apos;t guess the heat. Read it.
+          {tr(lang, "ctaTitle")}
         </TextRevealInView>
         <a
           href="#app"
           onClick={SCROLL("app")}
           className="shrink-0 rounded-full bg-ink px-7 py-4 font-display text-base text-paper transition-colors hover:bg-[#2a241e]"
         >
-          Get my plan
+          {tr(lang, "navGetPlan")}
         </a>
       </div>
     </section>
@@ -46,7 +53,7 @@ export function CtaBand() {
 
 /* ---------------- Footer + legal modals ---------------- */
 
-export function SiteFooter() {
+export function SiteFooter({ lang }: { lang: LangCode }) {
   const [modal, setModal] = useState<null | "privacy" | "terms">(null);
 
   return (
@@ -55,38 +62,38 @@ export function SiteFooter() {
         title="Sola"
         titleHref="#top"
         onTitleClick={SCROLL("top")}
-        description="Reads today's heat for your city and shift, then tells you what to do about it — in plain words."
+        description={tr(lang, "footerDesc")}
         sections={[
           {
-            title: "Product",
+            title: tr(lang, "footerProduct"),
             links: [
-              { name: "Get my plan", href: "#app", onClick: SCROLL("app") },
-              { name: "How it works", href: "#how", onClick: SCROLL("how") },
-              { name: "Why it matters", href: "#why", onClick: SCROLL("why") },
+              { name: tr(lang, "navGetPlan"), href: "#app", onClick: SCROLL("app") },
+              { name: tr(lang, "navHow"), href: "#how", onClick: SCROLL("how") },
+              { name: tr(lang, "navWhy"), href: "#why", onClick: SCROLL("why") },
             ],
           },
           {
-            title: "Data & safety",
+            title: tr(lang, "footerDataSafety"),
             links: [
               {
-                name: "Weather by Open-Meteo",
+                name: tr(lang, "footerWeatherBy"),
                 href: "https://open-meteo.com",
                 external: true,
               },
-              { name: "Emergency? Call your local emergency number.", href: "" },
+              { name: tr(lang, "footerEmergencyCall"), href: "" },
             ],
           },
         ]}
         copyright="© 2026 Sola"
         legalLinks={[
-          { name: "Privacy", onClick: () => setModal("privacy") },
-          { name: "Terms", onClick: () => setModal("terms") },
+          { name: tr(lang, "footerPrivacy"), onClick: () => setModal("privacy") },
+          { name: tr(lang, "footerTerms"), onClick: () => setModal("terms") },
         ]}
         credits={[
-          { name: "Shivain Gupta", role: "Developed Sola" },
+          { name: "Shivain Gupta", role: tr(lang, "creditDeveloped") },
           {
             name: "Felicia Huang",
-            role: "Senior Manager, AWS Singapore",
+            role: tr(lang, "creditFeliciaRole"),
           },
         ]}
       />
@@ -94,12 +101,13 @@ export function SiteFooter() {
       <AnimatePresence>
         {modal && (
           <Modal
-            title={modal === "privacy" ? "Privacy" : "Terms"}
+            closeLabel={tr(lang, "footerClose")}
+            title={modal === "privacy" ? tr(lang, "footerPrivacy") : tr(lang, "footerTerms")}
             onClose={() => setModal(null)}
           >
             {modal === "privacy"
-              ? "Sola runs entirely in your browser. There are no accounts and no sign-up. We don't store your city, shift, or any personal data — your inputs are sent once to fetch the weather and generate your plan, and nothing is kept afterwards."
-              : "Sola is a free safety aid, not medical advice or a guarantee. It reads public weather data and offers general heat-safety guidance. Always use your own judgement, follow your employer's rules, and in an emergency call your local emergency number. The app runs in your browser with no account and stores no data."}
+              ? tr(lang, "footerPrivacyBody")
+              : tr(lang, "footerTermsBody")}
           </Modal>
         )}
       </AnimatePresence>
@@ -109,10 +117,12 @@ export function SiteFooter() {
 
 function Modal({
   title,
+  closeLabel,
   children,
   onClose,
 }: {
   title: string;
+  closeLabel: string;
   children: ReactNode;
   onClose: () => void;
 }) {
@@ -139,7 +149,7 @@ function Modal({
           <h2 className="font-display text-xl text-ink">{title}</h2>
           <button
             onClick={onClose}
-            aria-label="Close"
+            aria-label={closeLabel}
             className="text-ink-soft transition-colors hover:text-ink"
           >
             <X size={20} strokeWidth={2} />

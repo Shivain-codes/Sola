@@ -11,7 +11,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  aqiBandFor,
   bandFor,
   hourLabel,
   type AirQuality,
@@ -20,6 +19,7 @@ import {
 } from "../lib/heat";
 import type { Plan } from "../lib/plan";
 import { Reveal as SiteReveal } from "./ui/Reveal";
+import { fill, tr, type LangCode } from "../lib/i18n";
 
 type Props = {
   plan: Plan;
@@ -29,6 +29,7 @@ type Props = {
   cityName: string;
   /** Worker's age (optional) — sharpens hydration/rest guidance for 60+. */
   age?: number;
+  lang: LangCode;
 };
 
 /* ------------------------------------------------------------------ */
@@ -50,6 +51,7 @@ export default function SafetyCard({
   airQuality,
   cityName,
   age,
+  lang,
 }: Props) {
   if (hours.length === 0) return null;
 
@@ -61,28 +63,28 @@ export default function SafetyCard({
   const lo = Math.min(...his);
   const band = bandFor(nowHi);
   const blocks = buildBlocks(hours);
-  const guide = guidanceFor(hi, age);
+  const guide = guidanceFor(lang, hi, age);
   const maxUv = Math.max(0, ...hours.map((h) => h.uv ?? 0));
   const maxHumidity = Math.max(0, ...hours.map((h) => h.humidity ?? 0));
 
   return (
     <div className="flex flex-col gap-3">
-      <Hero cityName={cityName} nowHi={nowHi} hi={hi} lo={lo} band={band} />
-      <HourlyCard hours={hours} nowIdx={nowIdx} />
-      <BreakdownCard blocks={blocks} dayMin={lo} dayMax={hi} />
+      <Hero cityName={cityName} nowHi={nowHi} hi={hi} lo={lo} band={band} lang={lang} />
+      <HourlyCard hours={hours} nowIdx={nowIdx} lang={lang} />
+      <BreakdownCard blocks={blocks} dayMin={lo} dayMax={hi} lang={lang} />
 
       <SiteReveal as="section" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Module label="Hydration" icon={Droplets} value="250 ml" caption={guide.waterEvery}>
+        <Module label={tr(lang, "planHydration")} icon={Droplets} value="250 ml" caption={guide.waterEvery}>
           <NeedScale level={guide.level} />
         </Module>
-        <Module label="Rest" icon={CloudSun} value={guide.restLen} caption={guide.restEvery}>
+        <Module label={tr(lang, "planRest")} icon={CloudSun} value={guide.restLen} caption={guide.restEvery}>
           <NeedScale level={guide.level} />
         </Module>
         <Module
-          label="Warning signs"
+          label={tr(lang, "planWarningSigns")}
           icon={TriangleAlert}
           value={String(plan.warningSigns.length)}
-          caption="signs to watch for"
+          caption={tr(lang, "planSignsCaption")}
         >
           <ul className="flex flex-col gap-1">
             {plan.warningSigns.map((s, i) => (
@@ -94,44 +96,44 @@ export default function SafetyCard({
         </Module>
         {airQuality && (
           <Module
-            label="Air quality"
+            label={tr(lang, "planAirQuality")}
             icon={CloudFog}
             value={String(Math.round(airQuality.aqi))}
-            caption={aqiBandFor(airQuality.aqi).label}
+            caption={aqiText(lang, airQuality.aqi).label}
           >
             <AqiScale aqi={airQuality.aqi} />
             <p className="mt-2 text-[12px] leading-snug text-ink-soft">
-              {aqiBandFor(airQuality.aqi).meaning}
+              {aqiText(lang, airQuality.aqi).meaning}
             </p>
             <p className="mt-1.5 text-[11px] leading-snug text-ink-soft/75">
-              {readingCaption(airQuality.time)}
+              {readingCaption(lang, airQuality.time)}
             </p>
           </Module>
         )}
         <Module
-          label="UV index"
+          label={tr(lang, "planUv")}
           icon={Sun}
           value={String(Math.round(maxUv))}
-          caption={uvLabel(maxUv)}
+          caption={uvLabel(lang, maxUv)}
         >
           <UvScale uv={maxUv} />
           <p className="mt-2 text-[12px] leading-snug text-ink-soft">
-            {uvAdvice(maxUv)}
+            {uvAdvice(lang, maxUv)}
           </p>
         </Module>
         <Module
-          label="Humidity"
+          label={tr(lang, "planHumidity")}
           icon={Waves}
           value={`${Math.round(maxHumidity)}%`}
-          caption={humidityLabel(maxHumidity)}
+          caption={humidityLabel(lang, maxHumidity)}
         >
           <p className="mt-2 text-[12px] leading-snug text-ink-soft">
-            {humidityAdvice(maxHumidity)}
+            {humidityAdvice(lang, maxHumidity)}
           </p>
         </Module>
       </SiteReveal>
       <Card>
-        <CardLabel>Your plan</CardLabel>
+        <CardLabel>{tr(lang, "planYourPlan")}</CardLabel>
         <div className="mt-3 flex flex-col gap-2">
           {plan.riskSummary.map((line, i) => (
             <p
@@ -149,7 +151,7 @@ export default function SafetyCard({
       </Card>
 
       <Card>
-        <CardLabel icon={HeartPulse}>If someone feels sick</CardLabel>
+        <CardLabel icon={HeartPulse}>{tr(lang, "planIfSick")}</CardLabel>
         <ol className="mt-3 flex flex-col">
           {plan.ifSymptoms.map((step, i) => (
             <li
@@ -170,13 +172,12 @@ export default function SafetyCard({
 
       {source === "fallback" && (
         <p className="pt-2 text-center text-sm text-ink-soft">
-          Showing a basic safety plan — the live advisor is busy. The heat
-          numbers are still accurate.
+          {tr(lang, "planFallback")}
         </p>
       )}
 
       <p className="pt-1 text-center text-[12px] text-ink-soft">
-        Weather &amp; air data: Open-Meteo, fetched fresh for this plan.
+        {tr(lang, "planDataNote")}
       </p>
     </div>
   );
@@ -190,12 +191,14 @@ function Hero({
   hi,
   lo,
   band,
+  lang,
 }: {
   cityName: string;
   nowHi: number;
   hi: number;
   lo: number;
-  band: { short: string };
+  band: { short: string; tone: HeatTone };
+  lang: LangCode;
 }) {
   return (
     <SiteReveal as="section" className="px-2 pb-5 pt-2 text-center">
@@ -208,7 +211,7 @@ function Hero({
       >
         {Math.round(nowHi)}°
       </p>
-      <p className="mt-1 font-display text-xl text-ink">{band.short}</p>
+      <p className="mt-1 font-display text-xl text-ink">{bandShort(lang, band.tone)}</p>
       <p className="mt-1 text-[17px] text-ink tnum">
         H:{Math.round(hi)}°&nbsp;&nbsp;L:{Math.round(lo)}°
       </p>
@@ -218,11 +221,11 @@ function Hero({
 
 /* ---------------- 2. Hourly strip ---------------- */
 
-function HourlyCard({ hours, nowIdx }: { hours: HourlyHeat[]; nowIdx: number }) {
+function HourlyCard({ hours, nowIdx, lang }: { hours: HourlyHeat[]; nowIdx: number; lang: LangCode }) {
   return (
     <SiteReveal as="section">
       <Card>
-        <CardLabel>Hourly heat</CardLabel>
+        <CardLabel>{tr(lang, "planHourlyHeat")}</CardLabel>
         <div className="-mx-1 mt-2 flex gap-1 overflow-x-auto px-1 pb-1">
           {hours.map((h, i) => {
             const b = bandFor(h.hiC);
@@ -239,7 +242,7 @@ function HourlyCard({ hours, nowIdx }: { hours: HourlyHeat[]; nowIdx: number }) 
                     (isNow ? "font-semibold text-ink" : "text-ink-soft")
                   }
                 >
-                  {isNow ? "Now" : hourLabel(h.hour).toUpperCase()}
+                  {isNow ? tr(lang, "planNow") : hourLabel(h.hour).toUpperCase()}
                 </span>
                 <Icon size={19} strokeWidth={2} color="#191512" />
                 <span
@@ -274,16 +277,18 @@ function BreakdownCard({
   blocks,
   dayMin,
   dayMax,
+  lang,
 }: {
   blocks: Block[];
   dayMin: number;
   dayMax: number;
+  lang: LangCode;
 }) {
   const span = Math.max(dayMax - dayMin, 1);
   return (
     <SiteReveal as="section">
       <Card>
-        <CardLabel>Shift breakdown</CardLabel>
+        <CardLabel>{tr(lang, "planShiftBreakdown")}</CardLabel>
         <div className="mt-1 flex flex-col">
           {blocks.map((b, i) => {
             const Icon = bandIcon(b.tone);
@@ -404,13 +409,36 @@ function NeedScale({ level }: { level: number }) {
 }
 
 /** "Open-Meteo · 2:30 PM reading" from the API's ISO local time, when present. */
-function readingCaption(iso: string | null): string {
-  if (!iso) return "Live reading · Open-Meteo";
+function readingCaption(lang: LangCode, iso: string | null): string {
+  if (!iso) return tr(lang, "planLiveReading");
   const m = iso.match(/T(\d{2}):(\d{2})/);
-  if (!m) return "Live reading · Open-Meteo";
+  if (!m) return tr(lang, "planLiveReading");
   const h24 = Number(m[1]);
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `Open-Meteo · ${h12}:${m[2]} ${h24 < 12 ? "AM" : "PM"} reading`;
+  return fill(tr(lang, "planReading"), {
+    time: `${h12}:${m[2]} ${h24 < 12 ? "AM" : "PM"}`,
+  });
+}
+
+/** Heat band short word in the site language (tone drives the key). */
+function bandShort(lang: LangCode, tone: HeatTone): string {
+  switch (tone) {
+    case "extreme": return tr(lang, "bandExtreme");
+    case "danger": return tr(lang, "bandDanger");
+    case "hot": return tr(lang, "bandHot");
+    case "caution": return tr(lang, "bandCareful");
+    default: return tr(lang, "bandOk");
+  }
+}
+
+/** AQI label + meaning in the site language (bands mirror heat.aqiBandFor). */
+function aqiText(lang: LangCode, aqi: number): { label: string; meaning: string } {
+  if (aqi <= 50) return { label: tr(lang, "aqiGood"), meaning: tr(lang, "aqiGoodMeaning") };
+  if (aqi <= 100) return { label: tr(lang, "aqiModerate"), meaning: tr(lang, "aqiModerateMeaning") };
+  if (aqi <= 150) return { label: tr(lang, "aqiSensitive"), meaning: tr(lang, "aqiSensitiveMeaning") };
+  if (aqi <= 200) return { label: tr(lang, "aqiUnhealthy"), meaning: tr(lang, "aqiUnhealthyMeaning") };
+  if (aqi <= 300) return { label: tr(lang, "aqiVeryUnhealthy"), meaning: tr(lang, "aqiVeryUnhealthyMeaning") };
+  return { label: tr(lang, "aqiHazardous"), meaning: tr(lang, "aqiHazardousMeaning") };
 }
 
 function AqiScale({ aqi }: { aqi: number }) {
@@ -438,30 +466,30 @@ function UvScale({ uv }: { uv: number }) {
 }
 
 /** UV index → Apple-style label and worker advice. */
-function uvLabel(uv: number): string {
-  if (uv < 3) return "Low";
-  if (uv < 6) return "Moderate";
-  if (uv < 8) return "High";
-  if (uv < 11) return "Very high";
-  return "Extreme";
+function uvLabel(lang: LangCode, uv: number): string {
+  if (uv < 3) return tr(lang, "uvLow");
+  if (uv < 6) return tr(lang, "uvModerate");
+  if (uv < 8) return tr(lang, "uvHigh");
+  if (uv < 11) return tr(lang, "uvVeryHigh");
+  return tr(lang, "uvExtreme");
 }
-function uvAdvice(uv: number): string {
-  if (uv < 3) return "Low risk — no protection needed.";
-  if (uv < 6) return "Wear a cap and seek shade at midday.";
-  if (uv < 8) return "Use sun protection 10:00–16:00.";
-  return "Avoid midday sun — cover skin fully.";
+function uvAdvice(lang: LangCode, uv: number): string {
+  if (uv < 3) return tr(lang, "uvAdviceLow");
+  if (uv < 6) return tr(lang, "uvAdviceModerate");
+  if (uv < 8) return tr(lang, "uvAdviceHigh");
+  return tr(lang, "uvAdviceExtreme");
 }
 
 /** Relative humidity → plain-language label and advice. */
-function humidityLabel(rh: number): string {
-  if (rh < 30) return "Dry";
-  if (rh <= 60) return "Comfortable";
-  return "Muggy";
+function humidityLabel(lang: LangCode, rh: number): string {
+  if (rh < 30) return tr(lang, "humDry");
+  if (rh <= 60) return tr(lang, "humComfortable");
+  return tr(lang, "humMuggy");
 }
-function humidityAdvice(rh: number): string {
-  if (rh < 30) return "Dry air — drink even if not thirsty.";
-  if (rh <= 60) return "Sweat cools you efficiently at this level.";
-  return "Sweat can't cool you well — slow down and hydrate.";
+function humidityAdvice(lang: LangCode, rh: number): string {
+  if (rh < 30) return tr(lang, "humAdviceDry");
+  if (rh <= 60) return tr(lang, "humAdviceOk");
+  return tr(lang, "humAdviceMuggy");
 }
 
 /* ---------------- helpers ---------------- */
@@ -524,6 +552,7 @@ function buildBlocks(hours: HourlyHeat[]): Block[] {
  * and feel heat stress sooner, so water/rest come more often.
  */
 function guidanceFor(
+  lang: LangCode,
   peakHiC: number,
   age?: number
 ): {
@@ -536,22 +565,22 @@ function guidanceFor(
   const hi = senior ? peakHiC + 4 : peakHiC;
   if (hi >= 39)
     return {
-      waterEvery: "Every 15 min",
-      restLen: "15 min",
-      restEvery: senior ? "Shade break every 20 min" : "Shade break every 30 min",
+      waterEvery: tr(lang, "guideWater15"),
+      restLen: tr(lang, "guideRest15"),
+      restEvery: senior ? tr(lang, "guideShade20") : tr(lang, "guideShade30"),
       level: 0.92,
     };
   if (hi >= 32)
     return {
-      waterEvery: senior ? "Every 15 min" : "Every 20 min",
-      restLen: "10 min",
-      restEvery: senior ? "Shade break every 30 min" : "Shade break every hour",
+      waterEvery: senior ? tr(lang, "guideWater15") : tr(lang, "guideWater20"),
+      restLen: tr(lang, "guideRest10"),
+      restEvery: senior ? tr(lang, "guideShade30") : tr(lang, "guideShadeHour"),
       level: 0.6,
     };
   return {
-    waterEvery: "Every 30 min",
-    restLen: "Short breaks",
-    restEvery: "Rest in shade as needed",
+    waterEvery: tr(lang, "guideWater30"),
+    restLen: tr(lang, "guideRestShort"),
+    restEvery: tr(lang, "guideRestShade"),
     level: 0.3,
   };
 }

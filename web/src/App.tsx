@@ -20,8 +20,10 @@ import EmergencyShare from "./components/EmergencyShare";
 import EmergencyNumbers from "./components/EmergencyNumbers";
 import {
   detectLanguage,
+  fill,
   hasSavedLanguage,
   saveLanguage,
+  tr,
   type LangCode,
 } from "./lib/i18n";
 // Leaflet is heavy — split it out of the initial bundle; the outlook card
@@ -45,6 +47,7 @@ import { SiteNav, CtaBand, SiteFooter } from "./components/site/Site";
 import { HowItWorks, WhyItMatters } from "./components/site/Sections";
 import HazeWheel from "./components/HazeWheel";
 
+// Values stay English (backend payload); labels translate for display.
 const JOB_TYPES = [
   "Delivery rider",
   "Construction worker",
@@ -52,7 +55,16 @@ const JOB_TYPES = [
   "Outdoor maintenance worker",
   "Street vendor",
   "Other",
-];
+] as const;
+
+const JOB_LABEL_KEYS = {
+  "Delivery rider": "jobDelivery",
+  "Construction worker": "jobConstruction",
+  "Agricultural worker": "jobAgriculture",
+  "Outdoor maintenance worker": "jobMaintenance",
+  "Street vendor": "jobVendor",
+  Other: "jobOther",
+} as const;
 
 /** Optional whole-year age; blank or invalid values stay out of the plan. */
 function parseAge(value: string): number | undefined {
@@ -63,7 +75,7 @@ function parseAge(value: string): number | undefined {
 
 export default function App() {
   const [city, setCity] = useState("");
-  const [jobType, setJobType] = useState(JOB_TYPES[0]);
+  const [jobType, setJobType] = useState<string>(JOB_TYPES[0]);
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("17:00");
   const [age, setAge] = useState("");
@@ -71,6 +83,14 @@ export default function App() {
   // Emergency cards: language follows the device until the worker picks one.
   const [lang, setLang] = useState(detectLanguage);
   const [langIsAuto, setLangIsAuto] = useState(() => !hasSavedLanguage());
+  const onLangChange = (code: LangCode) => {
+    setLang(code);
+    setLangIsAuto(false);
+    saveLanguage(code);
+  };
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -129,7 +149,7 @@ export default function App() {
     setCityCoords(null);
 
     if (!city.trim()) {
-      setError("Enter a city name.");
+      setError(tr(lang, "errCityEmpty"));
       return;
     }
 
@@ -148,7 +168,7 @@ export default function App() {
       const endHour = Number(endTime.slice(0, 2));
       const slice = hoursInShift(hourly, startHour, endHour);
       if (slice.length === 0) {
-        setError("No forecast hours fall inside that shift window.");
+        setError(tr(lang, "errNoHours"));
         setLoading(false);
         return;
       }
@@ -177,8 +197,12 @@ export default function App() {
       });
       setPlanResult(result);
     } catch (err) {
+      // Raw fetch/plan errors are English internals; show plain local text.
       setError(
-        err instanceof Error ? err.message : "Something went wrong. Try again."
+        err instanceof Error &&
+          err.message.startsWith("Could not find a city")
+          ? fill(tr(lang, "errCityNotFound"), { city: city.trim() })
+          : tr(lang, "errGeneric")
       );
     } finally {
       setLoading(false);
@@ -203,7 +227,7 @@ export default function App() {
 
   return (
     <div id="top" className="grain relative min-h-full overflow-x-clip">
-      <SolaPreloader />
+      <SolaPreloader lang={lang} />
       {/* Full-page haze-reactive sky background. Absolute (in-flow): it scrolls
           with the page, so it never fights scroll or glitches captures the way
           viewport-locked layers do. Rendered at half resolution — soft clouds
@@ -226,7 +250,7 @@ export default function App() {
         />
       </div>
       <div className="relative z-10">
-      <SiteNav />
+      <SiteNav lang={lang} onLangChange={onLangChange} />
 
       {/* ---------------- Hero ---------------- */}
       <section className="mx-auto max-w-6xl px-6 pt-16 lg:pt-24">
@@ -238,20 +262,19 @@ export default function App() {
             transition={spring}
           >
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-ink-soft">
-              Heat safety for outdoor workers
+              {tr(lang, "heroEyebrow")}
             </p>
             <TextReveal
               as="h1"
               per="word"
               preset="fade-in-blur"
               speedReveal={1.4}
-              className="mt-4 font-display text-[clamp(2.75rem,7vw,4.5rem)] leading-[0.98] text-ink"
+              className="mt-4 font-display text-[clamp(2.75rem,7vw,4.5rem)] leading-[0.98] text-ink [overflow-wrap:anywhere]"
             >
-              Know when the heat turns dangerous.
+              {tr(lang, "heroTitle")}
             </TextReveal>
             <p className="mt-5 max-w-md text-lg leading-relaxed text-ink-soft">
-              Sola reads today's feels-like temperature for your city and shift,
-              then tells you when to work, rest, and drink — in plain words.
+              {tr(lang, "heroSub")}
             </p>
 
             {/* Hero form (mirrors #app; scrolls there on submit intent) */}
@@ -261,31 +284,33 @@ export default function App() {
               id="app"
             >
               <TextField
-                label="City"
+                label={tr(lang, "formCity")}
                 value={city}
                 onChange={setCity}
-                placeholder="e.g. Delhi"
+                placeholder={tr(lang, "formCityPh")}
               />
               {/* Live temperature preload effect — calculates the current
                   feels-like as the city is typed. */}
               <div className="-mt-3 min-h-6" aria-live="polite">
                 {liveTempLoading ? (
-                  <WeatherCycler compact />
+                  <WeatherCycler compact lang={lang} />
                 ) : liveTemp ? (
                   <p className="text-sm text-ink-soft">
-                    Feels like{" "}
-                    <span className="font-display text-xl text-ink">
-                      {Math.round(liveTemp.hiC)}°
-                    </span>{" "}
-                    in {liveTemp.place} right now.
+                    {fill(tr(lang, "feelsLike"), {
+                      temp: String(Math.round(liveTemp.hiC)),
+                      place: liveTemp.place,
+                    })}
                   </p>
                 ) : null}
               </div>
               <SelectField
-                label="Job type"
+                label={tr(lang, "formJob")}
                 value={jobType}
                 onChange={setJobType}
-                options={JOB_TYPES}
+                options={JOB_TYPES.map((j) => ({
+                  value: j,
+                  label: tr(lang, JOB_LABEL_KEYS[j]),
+                }))}
               />
               <AnimatePresence initial={false}>
                 {jobType === "Other" && (
@@ -297,39 +322,38 @@ export default function App() {
                     transition={{ duration: 0.18, ease: "easeOut" }}
                   >
                     <TextField
-                      label="Tell us your occupation"
+                      label={tr(lang, "formOccupation")}
                       value={customOccupation}
                       onChange={setCustomOccupation}
-                      placeholder="e.g. street vendor"
+                      placeholder={tr(lang, "formOccupationPh")}
                     />
                   </motion.div>
                 )}
               </AnimatePresence>
               <NumberField
-                label="Age (optional)"
+                label={tr(lang, "formAge")}
                 value={age}
                 onChange={setAge}
-                placeholder="e.g. 65"
+                placeholder={tr(lang, "formAgePh")}
               />
               <p className="-mt-3 text-[12px] leading-snug text-ink-soft">
-                Heat hits younger and older workers harder — add your age and
-                the plan adjusts rest and hydration for it. Never stored.
+                {tr(lang, "formAgeNote")}
               </p>
               <FieldRow>
                 <TimeField
-                  label="Shift start"
+                  label={tr(lang, "formShiftStart")}
                   value={startTime}
                   onChange={setStartTime}
                 />
                 <TimeField
-                  label="Shift end"
+                  label={tr(lang, "formShiftEnd")}
                   value={endTime}
                   onChange={setEndTime}
                 />
               </FieldRow>
               <div className="pt-1">
                 <Button type="submit" disabled={loading}>
-                  {loading ? "Reading the heat…" : "Get my safety plan"}
+                  {loading ? tr(lang, "formLoading") : tr(lang, "formSubmit")}
                 </Button>
               </div>
             </form>
@@ -364,9 +388,9 @@ export default function App() {
               exit={{ opacity: 0 }}
               className="mt-12 flex justify-center"
               aria-busy="true"
-              aria-label="Building your safety plan"
+              aria-label={tr(lang, "loadingPlan")}
             >
-              <WeatherCycler />
+              <WeatherCycler lang={lang} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -380,7 +404,7 @@ export default function App() {
           >
             {placeName}
             <span className="px-2 text-line">/</span>
-            {jobType.toLowerCase()}
+            {tr(lang, JOB_LABEL_KEYS[jobType as keyof typeof JOB_LABEL_KEYS]).toLowerCase()}
           </motion.p>
         )}
 
@@ -394,6 +418,7 @@ export default function App() {
               airQuality={airQuality}
               cityName={placeName ?? city}
               age={workerAge}
+              lang={lang}
             />
             {hazeResult && hazeResult.status !== "unavailable" && cityCoords && (
               <div className="mt-6">
@@ -403,6 +428,7 @@ export default function App() {
                     cityName={placeName ?? city}
                     cityLat={cityCoords.lat}
                     cityLon={cityCoords.lon}
+                    lang={lang}
                   />
                 </Suspense>
               </div>
@@ -413,8 +439,11 @@ export default function App() {
               cityName={placeName ?? city}
               jobType={
                 jobType === "Other"
-                  ? customOccupation.trim() || "outdoor worker"
-                  : jobType
+                  ? customOccupation.trim() || tr(lang, "outdoorWorker")
+                  : tr(
+                      lang,
+                      JOB_LABEL_KEYS[jobType as keyof typeof JOB_LABEL_KEYS]
+                    )
               }
               lang={lang}
             />
@@ -423,23 +452,19 @@ export default function App() {
               placeName={placeName}
               lang={lang}
               langIsAuto={langIsAuto}
-              onLangChange={(code: LangCode) => {
-                setLang(code);
-                setLangIsAuto(false);
-                saveLanguage(code);
-              }}
+              onLangChange={onLangChange}
             />
           </div>
         )}
       </section>
 
       {/* ---------------- Content sections ---------------- */}
-      <HazeWheel city={city} />
-      <HowItWorks />
-      <WhyItMatters />
+      <HazeWheel city={city} lang={lang} />
+      <HowItWorks lang={lang} />
+      <WhyItMatters lang={lang} />
 
-      <CtaBand />
-      <SiteFooter />
+      <CtaBand lang={lang} />
+      <SiteFooter lang={lang} />
       </div>
     </div>
   );

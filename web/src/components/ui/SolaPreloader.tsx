@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { tr, type LangCode } from "../../lib/i18n";
 
 /* ------------------------------------------------------------------ */
 /* Sola's greeting preloader — full-page intro. Rapid-cycling weather   */
@@ -7,16 +8,16 @@ import { AnimatePresence, motion } from "framer-motion";
 /* curtain lifts to reveal the page. No gsap: framer-motion only.      */
 /* ------------------------------------------------------------------ */
 
-const WORDS = [
-  "Reading the sky",
-  "Feeling the heat",
-  "Tracing the day",
-  "Checking the haze",
-  "Measuring humidity",
-  "Plotting safety",
-];
+const WORD_KEYS = ["load1", "load2", "load3", "load4", "load5", "load6"] as const;
 
-export function SolaPreloader({ intervalMs = 350 }: { intervalMs?: number }) {
+export function SolaPreloader({
+  intervalMs = 350,
+  lang = "en",
+}: {
+  intervalMs?: number;
+  lang?: LangCode;
+}) {
+  const WORDS = WORD_KEYS.map((k) => tr(lang, k));
   const [index, setIndex] = useState(0);
   const [cycling, setCycling] = useState(true);
   const [done, setDone] = useState(false);
@@ -50,7 +51,7 @@ export function SolaPreloader({ intervalMs = 350 }: { intervalMs?: number }) {
           className="fixed inset-0 z-[9999] flex items-center justify-center bg-paper"
           exit={{ y: "-100%" }}
           transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
-          aria-label="Loading Sola"
+          aria-label={tr(lang, "loadingSola")}
         >
           <div className="relative flex h-28 w-full items-center justify-center overflow-hidden px-6">
             <AnimatePresence mode="popLayout" initial={false}>

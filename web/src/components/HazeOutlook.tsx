@@ -1,6 +1,7 @@
 import { Flame, CircleCheck } from "lucide-react";
 import type { HazeOutlookResult } from "../lib/haze";
 import { HazeMap } from "./HazeMap";
+import { fill, tr, type LangCode } from "../lib/i18n";
 
 /**
  * Haze early-warning card: live NASA FIRMS fire hotspots on a map,
@@ -14,11 +15,13 @@ export default function HazeOutlook({
   cityName,
   cityLat,
   cityLon,
+  lang,
 }: {
   result: HazeOutlookResult;
   cityName: string;
   cityLat: number;
   cityLon: number;
+  lang: LangCode;
 }) {
   const outlook = result.status === "fires" ? result.outlook : null;
 
@@ -32,19 +35,19 @@ export default function HazeOutlook({
         <div className="flex items-center gap-2 px-4 pt-4">
           <Flame className="h-4 w-4 text-d-hot" />
           <h3 className="font-display text-[15px] font-semibold text-ink">
-            Haze outlook
+            {tr(lang, "hazeTitle")}
           </h3>
         </div>
         <div className="flex flex-col gap-1.5 px-4 py-4">
           <p className="flex items-center gap-1.5 text-[14px] font-medium leading-snug text-ink">
             <CircleCheck className="h-4 w-4 text-d-safe" />
-            No active fire hotspots nearby in the last 24h
+            {tr(lang, "hazeClear")}
           </p>
           <p className="text-[13px] leading-snug text-ink-soft">
-            No incoming haze expected from fires{cityName ? ` around ${cityName}` : ""}.
+            {fill(tr(lang, "hazeClearAround"), { city: cityName })}
           </p>
           <p className="mt-1 text-[11px] leading-snug text-ink-soft/75">
-            Checked just now · Fire data: NASA FIRMS (VIIRS Suomi-NPP).
+            {tr(lang, "hazeChecked")}
           </p>
         </div>
       </section>
@@ -54,19 +57,22 @@ export default function HazeOutlook({
   if (!outlook) return null;
 
   const headline = outlook.headingTowardCity
-    ? `Smoke drifting ${outlook.driftCompass} — toward ${cityName || "you"}`
-    : `Smoke drifting ${outlook.driftCompass} — away for now`;
+    ? fill(tr(lang, "hazeToward"), {
+        dir: outlook.driftCompass,
+        city: cityName || "you",
+      })
+    : fill(tr(lang, "hazeAway"), { dir: outlook.driftCompass });
   const eta =
     outlook.etaHours == null
-      ? "Arrival unclear — winds too light to estimate"
-      : `Rough arrival: ~${outlook.etaHours}h`;
+      ? tr(lang, "hazeEtaUnclear")
+      : fill(tr(lang, "hazeEta"), { hours: String(outlook.etaHours) });
 
   return (
     <section className="overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.06)]">
       <div className="flex items-center gap-2 px-4 pt-4">
         <Flame className="h-4 w-4 text-d-hot" />
         <h3 className="font-display text-[15px] font-semibold text-ink">
-          Haze outlook
+          {tr(lang, "hazeTitle")}
         </h3>
       </div>
       <div className="mx-4 mt-3 h-60 overflow-hidden rounded-xl border border-line">
@@ -81,16 +87,14 @@ export default function HazeOutlook({
       </div>
       <div className="flex flex-col gap-1.5 px-4 py-4">
         <p className="text-[14px] font-medium leading-snug text-ink">
-          🔥 {outlook.fireCount} active fire{outlook.fireCount === 1 ? "" : "s"}{" "}
-          in the last 24h
+          {fill(tr(lang, "hazeFires"), { count: String(outlook.fireCount) })}
         </p>
         <p className="text-[13px] leading-snug text-ink-soft">{headline}</p>
         <p className="text-[13px] leading-snug text-ink-soft">
-          {eta} · winds {outlook.windKmh} km/h at the fires
+          {eta} · {fill(tr(lang, "hazeWinds"), { kmh: String(outlook.windKmh) })}
         </p>
         <p className="mt-1 text-[11px] leading-snug text-ink-soft/75">
-          Fire hotspots: NASA FIRMS (VIIRS Suomi-NPP, last 24h). Drift is a
-          wind-based estimate, not a forecast.
+          {tr(lang, "hazeNote")}
         </p>
       </div>
     </section>

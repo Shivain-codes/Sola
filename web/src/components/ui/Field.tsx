@@ -74,7 +74,7 @@ export function SelectField({
   label: string;
   value: string;
   onChange: (v: string) => void;
-  options: string[];
+  options: (string | { value: string; label: string })[];
 }) {
   return (
     <label className="block">
@@ -85,11 +85,15 @@ export function SelectField({
           onChange={(e) => onChange(e.target.value)}
           className={cn(controlCls, "appearance-none pr-11")}
         >
-          {options.map((o) => (
-            <option key={o} value={o}>
-              {o}
-            </option>
-          ))}
+          {options.map((o) => {
+            const value = typeof o === "string" ? o : o.value;
+            const label = typeof o === "string" ? o : o.label;
+            return (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            );
+          })}
         </select>
         <svg
           className="pointer-events-none absolute right-5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft"

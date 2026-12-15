@@ -162,7 +162,7 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
 
   return (
     <section
-      aria-label="Emergency location sharing"
+      aria-label={tr(lang, "emgAriaShare")}
       className="glass-card mt-6 overflow-hidden rounded-2xl p-5 sm:p-6"
     >
       <h3 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">

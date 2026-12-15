@@ -1,21 +1,22 @@
 import { Droplets, HeartPulse, ShieldCheck } from "lucide-react";
 import { Reveal, RevealGroup, RevealItem } from "../ui/Reveal";
 import { TextRevealInView } from "../ui/text-reveal";
+import { tr, type LangCode } from "../../lib/i18n";
 
 /* ---------------- How it works ---------------- */
 
-export function HowItWorks() {
+export function HowItWorks({ lang }: { lang: LangCode }) {
   const steps = [
-    { n: "01", title: "Tell us your shift", copy: "City, job, and the hours you'll be outside." },
-    { n: "02", title: "We read the sky", copy: "Live feels-like temperature for every hour, humidity included." },
-    { n: "03", title: "Get your plan", copy: "When to work, rest, and drink — and the signs that mean stop." },
+    { n: "01", title: tr(lang, "how1Title"), copy: tr(lang, "how1Copy") },
+    { n: "02", title: tr(lang, "how2Title"), copy: tr(lang, "how2Copy") },
+    { n: "03", title: tr(lang, "how3Title"), copy: tr(lang, "how3Copy") },
   ];
 
   return (
     <section id="how" className="mx-auto max-w-6xl px-6 py-20 lg:py-24">
       <Reveal>
         <p className="font-display text-xs uppercase tracking-[0.2em] text-ink-soft">
-          How it works
+          {tr(lang, "navHow")}
         </p>
       </Reveal>
 
@@ -54,22 +55,22 @@ export function HowItWorks() {
 
 /* ---------------- Why it matters ---------------- */
 
-export function WhyItMatters() {
+export function WhyItMatters({ lang }: { lang: LangCode }) {
   const cards = [
     {
       icon: Droplets,
-      title: "Humidity is the hidden danger",
-      copy: "When the air is humid, sweat can't evaporate — so your body can't cool itself. The same temperature feels far hotter and is far more dangerous.",
+      title: tr(lang, "why1Title"),
+      copy: tr(lang, "why1Copy"),
     },
     {
       icon: HeartPulse,
-      title: "Heatstroke moves fast",
-      copy: "Heatstroke is a medical emergency. Once the warning signs appear, a person's condition can worsen within minutes without cooling and help.",
+      title: tr(lang, "why2Title"),
+      copy: tr(lang, "why2Copy"),
     },
     {
       icon: ShieldCheck,
-      title: "Prevention is simple",
-      copy: "Most heat illness is preventable. Water, shade, and rest during the hottest hours are the proven basics that keep outdoor workers safe.",
+      title: tr(lang, "why3Title"),
+      copy: tr(lang, "why3Copy"),
     },
   ];
 
@@ -77,7 +78,7 @@ export function WhyItMatters() {
     <section id="why" className="mx-auto max-w-6xl px-6 py-20 lg:py-24">
       <Reveal>
         <p className="font-display text-xs uppercase tracking-[0.2em] text-ink-soft">
-          Why it matters
+          {tr(lang, "navWhy")}
         </p>
       </Reveal>
 

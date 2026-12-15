@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { LANGS, tr, type LangCode } from "@/lib/i18n";
 import {
   NavigationMenu,
   NavigationMenuItem,
@@ -13,16 +14,22 @@ import {
 
 // Navigation links for Sola — smooth-scroll to page sections.
 const navigationLinks = [
-  { id: "how", label: "How it works" },
-  { id: "why", label: "Why it matters" },
-];
+  { id: "how", labelKey: "navHow" },
+  { id: "why", labelKey: "navWhy" },
+] as const;
 
 const scrollTo = (id: string) => (e: React.MouseEvent) => {
   e.preventDefault();
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 };
 
-export default function NavigationBar() {
+export default function NavigationBar({
+  lang,
+  onLangChange,
+}: {
+  lang: LangCode;
+  onLangChange: (code: LangCode) => void;
+}) {
   return (
     <header className="px-4 md:px-6">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4">
@@ -35,7 +42,7 @@ export default function NavigationBar() {
                 className="group size-8 md:hidden"
                 variant="ghost"
                 size="icon"
-                aria-label="Open menu"
+                aria-label={tr(lang, "navOpenMenu")}
               >
                 <svg
                   className="pointer-events-none"
@@ -74,7 +81,7 @@ export default function NavigationBar() {
                         onClick={scrollTo(link.id)}
                         className="py-1.5"
                       >
-                        {link.label}
+                        {tr(lang, link.labelKey)}
                       </NavigationMenuLink>
                     </NavigationMenuItem>
                   ))}
@@ -100,7 +107,7 @@ export default function NavigationBar() {
                       onClick={scrollTo(link.id)}
                       className="py-1.5 font-medium text-muted-foreground hover:text-primary"
                     >
-                      {link.label}
+                      {tr(lang, link.labelKey)}
                     </NavigationMenuLink>
                   </NavigationMenuItem>
                 ))}
@@ -110,13 +117,30 @@ export default function NavigationBar() {
         </div>
         {/* Right side */}
         <div className="flex items-center gap-2">
+          {/* Language picker — names in their own script, always findable. */}
+          <label className="sr-only" htmlFor="sola-lang-nav">
+            {tr(lang, "langLabel")}
+          </label>
+          <select
+            id="sola-lang-nav"
+            aria-label={tr(lang, "langLabel")}
+            value={lang}
+            onChange={(e) => onLangChange(e.target.value as LangCode)}
+            className="max-w-[7.5rem] rounded-full border border-line bg-paper/70 px-3 py-2 text-sm text-ink backdrop-blur-md transition-colors focus:border-ink focus:outline-none"
+          >
+            {LANGS.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.native}
+              </option>
+            ))}
+          </select>
           <Button
             asChild
             size="sm"
             className="rounded-full bg-ink px-5 font-display text-sm text-paper hover:bg-[#2a241e]"
           >
             <a href="#app" onClick={scrollTo("app")}>
-              Get my plan
+              {tr(lang, "navGetPlan")}
             </a>
           </Button>
         </div>

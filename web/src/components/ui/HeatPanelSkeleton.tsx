@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { tr, type LangCode } from "../../lib/i18n";
 
 /* ------------------------------------------------------------------ */
 /* Sola-weather adaptation of the greeting preloader: rapid-cycling     */
@@ -7,20 +8,18 @@ import { AnimatePresence, motion } from "framer-motion";
 /* Loops until the data lands (no fixed timer), then hands off.        */
 /* ------------------------------------------------------------------ */
 
-const WORDS = [
-  "Reading the sky",
-  "Feeling the heat",
-  "Tracing the day",
-  "Checking the haze",
-];
+const WORD_KEYS = ["load1", "load2", "load3", "load4"] as const;
 
 export function WeatherCycler({
   intervalMs = 380,
   compact = false,
+  lang = "en",
 }: {
   intervalMs?: number;
   compact?: boolean;
+  lang?: LangCode;
 }) {
+  const WORDS = WORD_KEYS.map((k) => tr(lang, k));
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
@@ -37,7 +36,7 @@ export function WeatherCycler({
           ? "relative flex h-6 w-full items-center overflow-hidden"
           : "relative mt-2 flex h-[clamp(4rem,12vw,7rem)] w-full items-center justify-center overflow-hidden"
       }
-      aria-label="Reading the weather"
+      aria-label={tr(lang, "readingWeather")}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div

@@ -86,7 +86,7 @@ export default function EmergencyNumbers({
 
   return (
     <section
-      aria-label="Emergency numbers"
+      aria-label={tr(lang, "emgAriaNumbers")}
       className="glass-card mt-6 overflow-hidden rounded-2xl p-5 sm:p-6"
     >
       <h3 className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">

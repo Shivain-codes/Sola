@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { WorksWheel, type WorksWheelItem } from "./ui/works-wheel";
 import { Reveal } from "./ui/Reveal";
+import { fill, tr, type LangCode } from "../lib/i18n";
 
 /* ------------------------------------------------------------------ */
 /* Haze watch — a turning wheel of real haze skies for one location.   */
@@ -277,7 +278,7 @@ function useHazeImages(location: string): WorksWheelItem[] | null {
   return items;
 }
 
-export default function HazeWheel({ city }: { city: string }) {
+export default function HazeWheel({ city, lang }: { city: string; lang: LangCode }) {
   const location = city.trim() || "Singapore";
   const items = useHazeImages(location);
   const isSingapore = location.trim().toLowerCase() === "singapore";
@@ -285,36 +286,35 @@ export default function HazeWheel({ city }: { city: string }) {
   return (
     <section
       className="mx-auto max-w-6xl px-6 py-16 lg:py-24"
-      aria-label="Haze watch"
+      aria-label={tr(lang, "hazeWatch")}
     >
       <Reveal>
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-ink-soft">
-          Haze watch
+          {tr(lang, "hazeWatch")}
         </p>
         <h2 className="mt-3 font-display text-[clamp(1.8rem,4.5vw,2.75rem)] leading-tight text-ink">
-          This is what the haze looks like over {location}.
+          {fill(tr(lang, "hazeLooksLike"), { place: location })}
         </h2>
       </Reveal>
       <Reveal className="mt-8">
         {items === null ? (
           <div className="flex h-[68vh] min-h-[480px] w-full items-center justify-center">
             <p className="text-sm text-ink-soft">
-              Finding haze photos of {location}…
+              {fill(tr(lang, "hazeFinding"), { place: location })}
             </p>
           </div>
         ) : items.length === 0 ? (
           <div className="flex h-[68vh] min-h-[480px] w-full items-center justify-center">
             <p className="max-w-md text-center text-sm leading-relaxed text-ink-soft">
-              No haze photos of {location} on Wikimedia Commons yet — the
-              wheel appears here as soon as photographers upload them.
+              {fill(tr(lang, "hazeNoPhotos"), { place: location })}
             </p>
           </div>
         ) : (
           <div className="h-[68vh] min-h-[480px] w-full">
             <WorksWheel
               items={items}
-              label="Haze watch"
-              action="Source"
+              label={tr(lang, "hazeWatch")}
+              action={tr(lang, "source")}
               showIndex={false}
               className="bg-transparent"
             />
@@ -323,7 +323,7 @@ export default function HazeWheel({ city }: { city: string }) {
       </Reveal>
       <Reveal className="mt-6">
         <p className="text-center text-xs text-ink-soft">
-          Haze images via{" "}
+          {tr(lang, "hazeImagesVia")}{" "}
           <a
             href="https://commons.wikimedia.org"
             target="_blank"
@@ -334,7 +334,7 @@ export default function HazeWheel({ city }: { city: string }) {
           </a>
           {isSingapore && (
             <>
-              {" "}· Live haze coverage:{" "}
+              {" "}· {tr(lang, "hazeLiveCoverage")}{" "}
               <a
                 href="https://www.straitstimes.com/singapore/haze-in-singapore-persists-24-hour-psi-remains-unhealthy-for-all-regions"
                 target="_blank"
