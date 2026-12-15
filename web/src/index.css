@@ -76,6 +76,15 @@
     opacity: 0.5;
     cursor: pointer;
   }
+
+  /* iOS: keep the time value left-aligned like the other fields, and stop
+     the native control from forcing its own minimum width. */
+  input[type="time"] {
+    min-width: 0;
+  }
+  input[type="time"]::-webkit-date-and-time-value {
+    text-align: left;
+  }
 }
 
 @layer utilities {

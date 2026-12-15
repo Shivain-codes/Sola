@@ -5,7 +5,7 @@ const labelCls =
   "block text-xs font-medium uppercase tracking-[0.14em] text-ink-soft";
 
 const controlCls =
-  "mt-2 w-full rounded-full border border-line bg-paper/70 backdrop-blur-md px-5 py-3.5 text-base text-ink " +
+  "mt-2 w-full min-w-0 max-w-full box-border rounded-full border border-line bg-paper/70 backdrop-blur-md px-5 py-3.5 text-base text-ink " +
   "placeholder:text-ink-soft/50 transition-colors focus:border-ink focus:outline-none";
 
 export function TextField({
@@ -124,18 +124,26 @@ export function TimeField({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="block">
+    <label className="block min-w-0">
       <span className={labelCls}>{label}</span>
       <input
         type="time"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={cn(controlCls, "font-display tnum")}
+        // iOS Safari gives time inputs an intrinsic min-width and ignores
+        // w-full without an appearance reset, so the pill overflowed the
+        // screen edge on mobile. appearance-none + min-w-0 fixes the width;
+        // tapping still opens the native time picker.
+        className={cn(controlCls, "font-display tnum appearance-none")}
       />
     </label>
   );
 }
 
 export function FieldRow({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{children}</div>;
+  return (
+    <div className="grid grid-cols-1 gap-3 [&>*]:min-w-0 sm:grid-cols-2">
+      {children}
+    </div>
+  );
 }
