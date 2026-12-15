@@ -8,7 +8,7 @@ import {
   trackingEnabled,
   type Tracker,
 } from "../lib/tracking";
-import { LocationMap } from "./ui/expanded-map";
+import { LocationMap } from "./ui/expand-map";
 import { SolaButton } from "./ui/SolaButton";
 
 type Props = {
@@ -22,6 +22,11 @@ type Phase =
   | { kind: "locating" }
   | { kind: "ready"; lat: number; lon: number; copied: boolean }
   | { kind: "failed"; reasonKey: "emgNoGeo" | "emgDenied" | "emgFixFail" };
+
+/** 1.3521, 103.8198 → "1.3521° N, 103.8198° E" */
+function formatCoordinates(lat: number, lon: number): string {
+  return `${Math.abs(lat).toFixed(4)}° ${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(4)}° ${lon >= 0 ? "E" : "W"}`;
+}
 
 function isIOS(): boolean {
   return /iPad|iPhone|iPod/.test(navigator.userAgent);
@@ -169,24 +174,17 @@ export default function EmergencyShare({ cityName, jobType, lang }: Props) {
       )}
 
       {phase.kind === "ready" && (
-        <div className="mt-4 grid gap-5 sm:grid-cols-[auto_1fr] sm:items-start">
-          <div className="relative flex justify-center sm:justify-start">
-            <div className="relative origin-top scale-[0.82] min-[400px]:scale-100">
-              <span className="absolute top-2 left-1/2 z-30 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-d-danger px-2.5 py-1 font-display text-[10px] font-semibold tracking-widest text-white uppercase">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
-                </span>
-                Live
-              </span>
-              <LocationMap
-                location={tr(lang, "emgYourLocation")}
-                latitude={phase.lat}
-                longitude={phase.lon}
-                zoom={15}
-                defaultExpanded
-              />
-            </div>
+        <div className="mt-6 flex flex-col gap-10">
+          <div className="flex flex-col items-center gap-6">
+            <p className="text-center text-xs font-medium uppercase tracking-[0.2em] text-ink-soft">
+              {tr(lang, "emgYourLocation")}
+            </p>
+            {/* Tap the card to expand it into the map view. */}
+            <LocationMap
+              className="w-full"
+              location={cityName}
+              coordinates={formatCoordinates(phase.lat, phase.lon)}
+            />
           </div>
           <div className="min-w-0">
             <p className="rounded-xl bg-paper p-4 font-mono text-[11px] leading-relaxed whitespace-pre-line text-ink-soft border border-line">
