@@ -58,6 +58,7 @@ export default function SafetyCard({
   const nowHour = new Date().getHours();
   const nowIdx = hours.findIndex((h) => h.hour === nowHour);
   const nowHi = nowIdx >= 0 ? hours[nowIdx].hiC : hours[0].hiC;
+  const nowAir = nowIdx >= 0 ? hours[nowIdx].tempC : hours[0].tempC;
   const his = hours.map((h) => h.hiC);
   const hi = Math.max(...his);
   const lo = Math.min(...his);
@@ -69,7 +70,7 @@ export default function SafetyCard({
 
   return (
     <div className="flex flex-col gap-3">
-      <Hero cityName={cityName} nowHi={nowHi} hi={hi} lo={lo} band={band} lang={lang} />
+      <Hero cityName={cityName} nowHi={nowHi} nowAir={nowAir} hi={hi} lo={lo} band={band} lang={lang} />
       <HourlyCard hours={hours} nowIdx={nowIdx} lang={lang} />
       <BreakdownCard blocks={blocks} dayMin={lo} dayMax={hi} lang={lang} />
 
@@ -188,6 +189,7 @@ export default function SafetyCard({
 function Hero({
   cityName,
   nowHi,
+  nowAir,
   hi,
   lo,
   band,
@@ -195,6 +197,7 @@ function Hero({
 }: {
   cityName: string;
   nowHi: number;
+  nowAir: number;
   hi: number;
   lo: number;
   band: { short: string; tone: HeatTone };
@@ -210,6 +213,12 @@ function Hero({
         style={{ fontSize: "clamp(5.5rem,17vw,8.5rem)" }}
       >
         {Math.round(nowHi)}°
+      </p>
+      <p className="mt-1 text-[15px] text-ink-soft tnum">
+        {fill(tr(lang, "heroFeelsAir"), {
+          feels: String(Math.round(nowHi)),
+          air: String(Math.round(nowAir)),
+        })}
       </p>
       <p className="mt-1 font-display text-xl text-ink">{bandShort(lang, band.tone)}</p>
       <p className="mt-1 text-[17px] text-ink tnum">

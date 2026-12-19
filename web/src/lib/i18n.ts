@@ -338,7 +338,7 @@ const STRINGS: Record<LangCode, Record<Key, string>> = {
 export type SiteKey =
   | "navHow" | "navWhy" | "navGetPlan" | "navOpenMenu"
   | "heroEyebrow" | "heroTitle" | "heroSub" | "formCity"
-  | "formCityPh" | "feelsLike" | "formJob" | "jobDelivery"
+  | "formCityPh" | "feelsLike" | "heroFeelsAir" | "formJob" | "jobDelivery"
   | "jobConstruction" | "jobAgriculture" | "jobMaintenance" | "jobVendor"
   | "jobOther" | "outdoorWorker" | "formOccupation" | "formOccupationPh"
   | "formAge" | "formAgePh" | "formAgeNote" | "formShiftStart"
@@ -385,6 +385,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "City",
     formCityPh: "e.g. Delhi",
     feelsLike: "Feels like {temp}° in {place} right now.",
+    heroFeelsAir: "Feels like {feels}° · Air {air}°",
     formJob: "Job type",
     jobDelivery: "Delivery rider",
     jobConstruction: "Construction worker",
@@ -530,6 +531,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "शहर",
     formCityPh: "जैसे Delhi",
     feelsLike: "अभी {place} में {temp}° जैसा महसूस हो रहा है।",
+    heroFeelsAir: "महसूस {feels}° · हवा का तापमान {air}°",
     formJob: "काम का प्रकार",
     jobDelivery: "डिलीवरी राइडर",
     jobConstruction: "निर्माण मज़दूर",
@@ -675,6 +677,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "நகரம்",
     formCityPh: "எ.கா. Delhi",
     feelsLike: "இப்போது {place} இல் {temp}° போல உணர்கிறது.",
+    heroFeelsAir: "உணர்வு {feels}° · காற்று வெப்பநிலை {air}°",
     formJob: "வேலை வகை",
     jobDelivery: "டெலிவரி ரைடர்",
     jobConstruction: "கட்டுமானத் தொழிலாளி",
@@ -820,6 +823,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "শহর",
     formCityPh: "যেমন Delhi",
     feelsLike: "এখন {place}-এ {temp}° মতো অনুভূত হচ্ছে।",
+    heroFeelsAir: "অনুভূত {feels}° · বাতাসের তাপমাত্রা {air}°",
     formJob: "কাজের ধরন",
     jobDelivery: "ডেলিভারি রাইডার",
     jobConstruction: "নির্মাণ শ্রমিক",
@@ -965,6 +969,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "城市",
     formCityPh: "例如 Delhi",
     feelsLike: "{place} 现在体感温度 {temp}°。",
+    heroFeelsAir: "体感 {feels}° · 气温 {air}°",
     formJob: "工作类型",
     jobDelivery: "外卖骑手",
     jobConstruction: "建筑工人",
@@ -1110,6 +1115,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "Bandar",
     formCityPh: "cth. Delhi",
     feelsLike: "Rasa seperti {temp}° di {place} sekarang.",
+    heroFeelsAir: "Rasa {feels}° · Suhu udara {air}°",
     formJob: "Jenis kerja",
     jobDelivery: "Penunggang penghantaran",
     jobConstruction: "Pekerja binaan",
@@ -1255,6 +1261,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "เมือง",
     formCityPh: "เช่น Delhi",
     feelsLike: "ตอนนี้ที่ {place} รู้สึกร้อน {temp}°",
+    heroFeelsAir: "รู้สึก {feels}° · อุณหภูมิอากาศ {air}°",
     formJob: "ประเภทงาน",
     jobDelivery: "ไรเดอร์ส่งของ",
     jobConstruction: "คนงานก่อสร้าง",
@@ -1400,6 +1407,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "Thành phố",
     formCityPh: "vd. Delhi",
     feelsLike: "Hiện tại ở {place} cảm giác như {temp}°.",
+    heroFeelsAir: "Cảm giác {feels}° · Nhiệt độ không khí {air}°",
     formJob: "Loại công việc",
     jobDelivery: "Người giao hàng",
     jobConstruction: "Công nhân xây dựng",
@@ -1545,6 +1553,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "Kota",
     formCityPh: "mis. Delhi",
     feelsLike: "Saat ini di {place} terasa seperti {temp}°.",
+    heroFeelsAir: "Terasa {feels}° · Suhu udara {air}°",
     formJob: "Jenis pekerjaan",
     jobDelivery: "Pengantar",
     jobConstruction: "Pekerja konstruksi",
@@ -1690,6 +1699,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "မြို့",
     formCityPh: "ဥပမာ Delhi",
     feelsLike: "ယခု {place} တွင် {temp}° ကဲ့သို့ ခံစားရသည်။",
+    heroFeelsAir: "ခံစားရ {feels}° · လေထုအပူချိန် {air}°",
     formJob: "အလုပ်အမျိုးအစား",
     jobDelivery: "ပို့ဆောင်သူ",
     jobConstruction: "ဆောက်လုပ်ရေး အလုပ်သမား",
@@ -1835,6 +1845,7 @@ const SITE: Record<LangCode, Record<SiteKey, string>> = {
     formCity: "City",
     formCityPh: "e.g. Singapore",
     feelsLike: "Wah, now {place} feels like {temp}\u00b0 sia.",
+    heroFeelsAir: "Feels like {feels}° sia · Air only {air}°",
     formJob: "Job type",
     jobDelivery: "Delivery rider",
     jobConstruction: "Construction worker",
