@@ -111,7 +111,7 @@ Open the Amplify URL on a phone-width viewport, enter a city + shift, tap
 
 ---
 
-## Deployed resources (account 606163771924, us-east-1)
+## Deployed resources (us-east-1)
 
 Created and verified by the CLI deploy:
 
@@ -120,7 +120,6 @@ Created and verified by the CLI deploy:
 | Lambda           | `sola-generatePlan` (nodejs20.x, 256MB, 20s) — **Active**                 |
 | Role             | `sola-generatePlan-role` (+ `bedrock-invoke` inline, basic-exec)          |
 | **Public API**   | **`https://3xtaakxjv1.execute-api.us-east-1.amazonaws.com`** ← VITE_PLAN_URL |
-| (unused) Fn URL  | `https://n2zxccywjvfgpbdtcq23ti6imu0pmwsr.lambda-url.us-east-1.on.aws/` (403, see below) |
 
 **The public endpoint to use is the API Gateway URL above.** A browser POST to it
 returns a real Bedrock Nova Lite plan (`200`, `source: "ai"`), with CORS
@@ -137,14 +136,14 @@ default), which was created via CLI:
 ```bash
 # HTTP API with Lambda proxy + CORS (quick-create)
 aws apigatewayv2 create-api --name sola-plan-api --protocol-type HTTP \
-  --target "arn:aws:lambda:us-east-1:606163771924:function:sola-generatePlan" \
+  --target "arn:aws:lambda:us-east-1:<ACCOUNT_ID>:function:sola-generatePlan" \
   --cors-configuration AllowOrigins="*",AllowMethods="POST,OPTIONS",AllowHeaders="content-type" \
   --region us-east-1
 # grant invoke permission (ApiId from the output above)
 aws lambda add-permission --function-name sola-generatePlan \
   --statement-id apigw-sola-plan-api --action lambda:InvokeFunction \
   --principal apigateway.amazonaws.com \
-  --source-arn "arn:aws:execute-api:us-east-1:606163771924:<ApiId>/*/*" \
+  --source-arn "arn:aws:execute-api:us-east-1:<ACCOUNT_ID>:<ApiId>/*/*" \
   --region us-east-1
 ```
 
@@ -221,3 +220,68 @@ Set that URL as `VITE_TRACK_URL` in Amplify. If you change
 The URL is public. The session ID is an unguessable 128-bit secret, so links
 can't be enumerated, but add an AWS WAF rate rule or Lambda reserved
 concurrency before relying on it at scale.
+
+---
+
+## 4. Keep the NASA FIRMS key off the browser — `fireHotspots`
+
+Anything named `VITE_*` is inlined into the public JavaScript, so a
+`VITE_FIRMS_KEY` is readable by every visitor. Use the proxy instead.
+
+```bash
+cd lambda/fireHotspots && zip -r ../fireHotspots.zip . && cd ..
+
+aws iam create-role --role-name sola-fireHotspots-role \
+  --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}'
+aws iam attach-role-policy --role-name sola-fireHotspots-role \
+  --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+aws lambda create-function --function-name sola-fireHotspots \
+  --runtime nodejs20.x --handler index.handler --zip-file fileb://fireHotspots.zip \
+  --role arn:aws:iam::<ACCOUNT_ID>:role/sola-fireHotspots-role --timeout 15 \
+  --environment "Variables={FIRMS_MAP_KEY=<NEW_KEY>,ALLOWED_ORIGIN=https://www.shiviverse.in}" \
+  --region us-east-1
+```
+
+Expose it the same way as `generatePlan` (API Gateway HTTP API route `GET /`),
+then in Amplify:
+
+1. Add `VITE_FIRMS_PROXY_URL = <the endpoint>`.
+2. **Delete `VITE_FIRMS_KEY`.**
+3. Redeploy the frontend.
+4. **Rotate the key**: request a new MAP_KEY at
+   https://firms.modaps.eosdis.nasa.gov/api/ and use it as `<NEW_KEY>` above.
+   The old one has been public in the site's JavaScript, so treat it as burned.
+
+The browser prefers the proxy and only falls back to `VITE_FIRMS_KEY` when no
+proxy URL is set, so nothing breaks while you switch over.
+
+---
+
+## 5. Limit abuse and cost
+
+The plan API is public (no login) and each call invokes Bedrock, so anyone who
+finds the URL can run up your bill. Put limits in place:
+
+```bash
+# 1. Throttle the HTTP API: ~5 requests/second steady, bursts of 10.
+aws apigatewayv2 update-stage --api-id <ApiId> --stage-name '$default' \
+  --default-route-settings ThrottlingRateLimit=5,ThrottlingBurstLimit=10 \
+  --region us-east-1
+
+# 2. Cap how many copies of each Lambda can run at once.
+aws lambda put-function-concurrency --function-name sola-generatePlan \
+  --reserved-concurrent-executions 5 --region us-east-1
+
+# 3. Get emailed before costs surprise you (Budgets is global; use us-east-1).
+aws budgets create-budget --account-id <ACCOUNT_ID> \
+  --budget '{"BudgetName":"sola-monthly","BudgetLimit":{"Amount":"20","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' \
+  --notifications-with-subscribers '[{"Notification":{"NotificationType":"ACTUAL","ComparisonOperator":"GREATER_THAN","Threshold":80,"ThresholdType":"PERCENTAGE"},"Subscribers":[{"SubscriptionType":"EMAIL","Address":"<YOUR_EMAIL>"}]}]'
+```
+
+Also: restrict `AllowOrigins` on the API to your site's domain instead of `*`
+once you no longer need to call it from other origins (this stops other
+websites using your API from their pages; it does not stop direct calls, so
+keep the throttle). Turn on **Dependabot security updates** under the
+repository's Settings → Code security.
+
