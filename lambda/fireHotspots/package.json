@@ -1,0 +1,7 @@
+{
+  "name": "sola-fire-hotspots",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Sola fireHotspots Lambda — server-side proxy for NASA FIRMS so the MAP_KEY never reaches the browser.",
+  "main": "index.mjs"
+}

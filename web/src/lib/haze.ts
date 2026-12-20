@@ -1,10 +1,16 @@
 // Sola haze early-warning — live fire hotspots (NASA FIRMS) + smoke drift.
 //
 // Data source: NASA FIRMS area API (VIIRS Suomi-NPP near real-time, CSV).
-// Free MAP_KEY required: https://firms.modaps.eosdis.nasa.gov/api/ → set as
-// VITE_FIRMS_KEY at build time. Everything here is failure-proof: any error
-// (no key, network, parse) returns null and the UI hides the section —
-// we never invent fire data.
+// Free MAP_KEY required: https://firms.modaps.eosdis.nasa.gov/api/
+//
+// Preferred: set VITE_FIRMS_PROXY_URL to the fireHotspots Lambda
+// (lambda/fireHotspots). The MAP_KEY then stays on the server.
+// Legacy: VITE_FIRMS_KEY still works, but Vite inlines every VITE_* value
+// into the public JavaScript bundle, so that key is visible to all visitors.
+//
+// Everything here is failure-proof: any error (no key, network, parse)
+// returns "unavailable" and the UI hides the section — we never invent
+// fire data.
 
 export type FireHotspot = {
   lat: number;
@@ -154,16 +160,22 @@ export async function buildHazeOutlook(
   cityLon: number
 ): Promise<HazeOutlookResult> {
   try {
+    const proxy = import.meta.env.VITE_FIRMS_PROXY_URL as string | undefined;
     const key = import.meta.env.VITE_FIRMS_KEY as string | undefined;
-    if (!key) return { status: "unavailable" };
+    if (!proxy && !key) return { status: "unavailable" };
 
-    const w = cityLon - BOX_HALF_DEG;
-    const s = cityLat - BOX_HALF_DEG;
-    const e = cityLon + BOX_HALF_DEG;
-    const n = cityLat + BOX_HALF_DEG;
-    const url =
-      `${FIRMS_URL}/${encodeURIComponent(key)}/VIIRS_SNPP_NRT/` +
-      `${w},${s},${e},${n}/1`;
+    let url: string;
+    if (proxy) {
+      url = `${proxy}${proxy.includes("?") ? "&" : "?"}lat=${cityLat}&lon=${cityLon}`;
+    } else {
+      const w = cityLon - BOX_HALF_DEG;
+      const s = cityLat - BOX_HALF_DEG;
+      const e = cityLon + BOX_HALF_DEG;
+      const n = cityLat + BOX_HALF_DEG;
+      url =
+        `${FIRMS_URL}/${encodeURIComponent(key as string)}/VIIRS_SNPP_NRT/` +
+        `${w},${s},${e},${n}/1`;
+    }
     const res = await fetch(url);
     if (!res.ok) return { status: "unavailable" };
     const hotspots = parseFirmsCsv(await res.text());

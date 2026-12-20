@@ -99,6 +99,8 @@ whole backend surface.
 
 - `web/` — Vite + React + TypeScript + Tailwind, mobile-first (workers are on phones).
 - `lambda/generatePlan/` — Node 20 Lambda (Function URL) → Bedrock Nova Lite.
+- `lambda/fireHotspots/` — optional proxy for NASA FIRMS fire data, so the API
+  key stays on the server (`VITE_*` values are public). See [DEPLOY.md](./DEPLOY.md#4-keep-the-nasa-firms-key-off-the-browser--firehotspots).
 - Weather data — [Open-Meteo](https://open-meteo.com/) geocoding + hourly forecast.
 - Hosting — AWS Amplify.
 
