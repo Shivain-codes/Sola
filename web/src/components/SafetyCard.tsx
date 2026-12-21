@@ -13,9 +13,13 @@ import {
 import {
   bandFor,
   hourLabel,
+  momBand,
+  restMinutesPerHour,
+  type Acclimatization,
   type AirQuality,
   type HeatTone,
   type HourlyHeat,
+  type Workload,
 } from "../lib/heat";
 import type { Plan } from "../lib/plan";
 import { Reveal as SiteReveal } from "./ui/Reveal";
@@ -27,8 +31,10 @@ type Props = {
   hours: HourlyHeat[];
   airQuality?: AirQuality | null;
   cityName: string;
-  /** Worker's age (optional) — sharpens hydration/rest guidance for 60+. */
+  /** Worker's age (optional) — vulnerable flag under 18 or 65+. */
   age?: number;
+  workload: Workload;
+  acclim: Acclimatization;
   lang: LangCode;
 };
 
@@ -51,6 +57,8 @@ export default function SafetyCard({
   airQuality,
   cityName,
   age,
+  workload,
+  acclim,
   lang,
 }: Props) {
   if (hours.length === 0) return null;
@@ -64,7 +72,11 @@ export default function SafetyCard({
   const lo = Math.min(...his);
   const band = bandFor(nowHi);
   const blocks = buildBlocks(hours);
-  const guide = guidanceFor(lang, hi, age);
+  const peakWbgt = Math.max(...hours.map((h) => h.wbgtC));
+  const nowWbgt = nowIdx >= 0 ? hours[nowIdx].wbgtC : hours[0].wbgtC;
+  const guide = guidanceFor(lang, peakWbgt, workload, acclim, age);
+  const isSingapore = /singapore/i.test(cityName);
+  const mom = momBand(peakWbgt);
   const maxUv = Math.max(0, ...hours.map((h) => h.uv ?? 0));
   const maxHumidity = Math.max(0, ...hours.map((h) => h.humidity ?? 0));
 
@@ -76,6 +88,14 @@ export default function SafetyCard({
 
       <SiteReveal as="section" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Module label={tr(lang, "planHydration")} icon={Droplets} value="250 ml" caption={guide.waterEvery}>
+          {hours.length >= 2 && peakWbgt >= 28 && (
+            <p className="mb-2 text-[12px] leading-snug text-ink-soft">
+              {tr(lang, "electrolytes")}
+            </p>
+          )}
+          <p className="mb-2 text-[12px] leading-snug text-ink-soft">
+            {tr(lang, "waterCap")}
+          </p>
           <NeedScale level={guide.level} />
         </Module>
         <Module label={tr(lang, "planRest")} icon={CloudSun} value={guide.restLen} caption={guide.restEvery}>
@@ -132,6 +152,21 @@ export default function SafetyCard({
             {humidityAdvice(lang, maxHumidity)}
           </p>
         </Module>
+        <Module
+          label={tr(lang, "planWbgt")}
+          icon={Thermometer}
+          value={`${Math.round(nowWbgt)}°`}
+          caption={tr(lang, "wbgtNote")}
+        >
+          <p className="mt-2 text-[12px] leading-snug text-ink-soft tnum">
+            H:{Math.round(peakWbgt)}°
+          </p>
+          {isSingapore && mom !== "normal" && (
+            <p className="mt-1.5 text-[12px] leading-snug text-ink-soft">
+              {tr(lang, mom === "high" ? "momHigh" : "momWatch")}
+            </p>
+          )}
+        </Module>
       </SiteReveal>
       <Card>
         <CardLabel>{tr(lang, "planYourPlan")}</CardLabel>
@@ -149,6 +184,13 @@ export default function SafetyCard({
             </p>
           ))}
         </div>
+      </Card>
+
+      <Card>
+        <CardLabel icon={TriangleAlert}>{tr(lang, "redFlagTitle")}</CardLabel>
+        <p className="mt-3 text-[15px] leading-relaxed text-ink">
+          {tr(lang, "redFlagBody")}
+        </p>
       </Card>
 
       <Card>
@@ -556,13 +598,16 @@ function buildBlocks(hours: HourlyHeat[]): Block[] {
 }
 
 /**
- * Rules-based hydration/rest guidance from the shift's peak heat index.
- * Workers 60+ get one urgency tier bump — older adults dehydrate faster
- * and feel heat stress sooner, so water/rest come more often.
+ * Work/rest from estimated WBGT via the ACGIH screening grid (workload +
+ * acclimatization), water from NIOSH rates. Age is a vulnerable flag
+ * (under 18 or 65+, per MOM vulnerable-worker guidance), not a made-up
+ * temperature bump: it adds one rest step in the heat.
  */
 function guidanceFor(
   lang: LangCode,
-  peakHiC: number,
+  peakWbgt: number,
+  workload: Workload,
+  acclim: Acclimatization,
   age?: number
 ): {
   waterEvery: string;
@@ -570,26 +615,25 @@ function guidanceFor(
   restEvery: string;
   level: number;
 } {
-  const senior = age != null && age >= 60;
-  const hi = senior ? peakHiC + 4 : peakHiC;
-  if (hi >= 39)
+  const vulnerable = age != null && (age >= 65 || age < 18);
+  const rest = restMinutesPerHour(peakWbgt, workload, acclim, vulnerable);
+  const waterEvery =
+    peakWbgt >= 30
+      ? tr(lang, "guideWater15")
+      : peakWbgt >= 27
+        ? tr(lang, "guideWater20")
+        : tr(lang, "guideWater30");
+  if (rest === 0)
     return {
-      waterEvery: tr(lang, "guideWater15"),
-      restLen: tr(lang, "guideRest15"),
-      restEvery: senior ? tr(lang, "guideShade20") : tr(lang, "guideShade30"),
-      level: 0.92,
-    };
-  if (hi >= 32)
-    return {
-      waterEvery: senior ? tr(lang, "guideWater15") : tr(lang, "guideWater20"),
-      restLen: tr(lang, "guideRest10"),
-      restEvery: senior ? tr(lang, "guideShade30") : tr(lang, "guideShadeHour"),
-      level: 0.6,
+      waterEvery,
+      restLen: tr(lang, "guideRestShort"),
+      restEvery: tr(lang, "guideRestShade"),
+      level: 0.3,
     };
   return {
-    waterEvery: tr(lang, "guideWater30"),
-    restLen: tr(lang, "guideRestShort"),
-    restEvery: tr(lang, "guideRestShade"),
-    level: 0.3,
+    waterEvery,
+    restLen: `${rest} min`,
+    restEvery: fill(tr(lang, "restPerHour"), { min: String(rest) }),
+    level: rest >= 45 ? 0.95 : rest >= 30 ? 0.8 : 0.6,
   };
 }

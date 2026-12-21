@@ -13,7 +13,16 @@ export type HourlyHeat = {
   hiC: number;
   /** UV index at that hour (null when unavailable). */
   uv: number | null;
+  /** Estimated WBGT in °C (ISO 7243 weighting, weather-model inputs). */
+  wbgtC: number;
+  /** Shortwave solar radiation W/m² (null when unavailable). */
+  solar: number | null;
+  /** Wind speed at 10m, km/h (null when unavailable). */
+  windKmh: number | null;
 };
+
+export type Workload = "light" | "moderate" | "heavy";
+export type Acclimatization = "new" | "returning" | "used";
 
 /** Semantic danger tone — the only accent system in the UI. */
 export type HeatTone = "safe" | "caution" | "hot" | "danger" | "extreme";
@@ -73,7 +82,7 @@ export async function fetchHourlyHeat(
 ): Promise<HourlyHeat[]> {
   const url =
     `${FORECAST_URL}?latitude=${lat}&longitude=${lon}` +
-    `&hourly=temperature_2m,relative_humidity_2m,uv_index&forecast_days=1&timezone=auto`;
+    `&hourly=temperature_2m,relative_humidity_2m,uv_index,wind_speed_10m,shortwave_radiation&forecast_days=1&timezone=auto`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Weather fetch failed (${res.status})`);
   const data = await res.json();
@@ -81,6 +90,8 @@ export async function fetchHourlyHeat(
   const temps: number[] = data?.hourly?.temperature_2m ?? [];
   const rhs: number[] = data?.hourly?.relative_humidity_2m ?? [];
   const uvs: (number | null)[] = data?.hourly?.uv_index ?? [];
+  const winds: (number | null)[] = data?.hourly?.wind_speed_10m ?? [];
+  const solars: (number | null)[] = data?.hourly?.shortwave_radiation ?? [];
 
   return times.map((time, i) => {
     const tempC = temps[i];
@@ -93,6 +104,14 @@ export async function fetchHourlyHeat(
       humidity,
       hiC: heatIndex(tempC, humidity),
       uv: typeof uvs[i] === "number" ? uvs[i] : null,
+      wbgtC: estimateWbgt(
+        tempC,
+        humidity,
+        typeof solars[i] === "number" ? solars[i] : null,
+        typeof winds[i] === "number" ? winds[i] : null
+      ),
+      solar: typeof solars[i] === "number" ? solars[i] : null,
+      windKmh: typeof winds[i] === "number" ? winds[i] : null,
     };
   });
 }
@@ -281,4 +300,67 @@ export function hoursInShift(
   }
   // Overnight: start..23 then 0..end
   return hourly.filter((h) => h.hour >= startHour || h.hour < endHour);
+}
+
+/**
+ * Estimated outdoor WBGT (ISO 7243: 0.7 natural wet bulb + 0.2 globe +
+ * 0.1 air). Wet bulb via Stull (2011); globe temperature estimated from
+ * solar radiation damped by wind, in the spirit of the Liljegren model.
+ * Weather-model estimate, roughly ±1-2°C vs an instrument — guidance
+ * only, never a compliance reading.
+ */
+export function estimateWbgt(
+  tempC: number,
+  rh: number,
+  solarWm2: number | null,
+  windKmh: number | null
+): number {
+  const wetBulb =
+    tempC * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) +
+    Math.atan(tempC + rh) -
+    Math.atan(rh - 1.676331) +
+    0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) -
+    4.686035;
+  const solar = Math.max(0, solarWm2 ?? 0);
+  const windMs = Math.max(0.3, (windKmh ?? 7) / 3.6);
+  // Black globe heats above air in sun; wind strips that heat away.
+  const globe = tempC + (0.014 * solar) / (1 + 0.25 * windMs);
+  // Natural wet bulb sits slightly above psychrometric in sun.
+  const naturalWetBulb = wetBulb + Math.min(1.5, solar / 600);
+  return 0.7 * naturalWetBulb + 0.2 * globe + 0.1 * tempC;
+}
+
+/**
+ * ACGIH screening work/rest allocation: rest minutes per hour for a WBGT,
+ * workload class and acclimatization state. Ceilings (°C WBGT) for
+ * 100% / 75% / 50% / 25% work; unacclimatized limits run ~2.5°C lower
+ * (Action Limit vs TLV). Above the 25% ceiling: stop heavy work.
+ */
+export function restMinutesPerHour(
+  wbgtC: number,
+  workload: Workload,
+  acclim: Acclimatization,
+  vulnerable = false
+): number {
+  const ceilings: Record<Workload, number[]> = {
+    light: [29.5, 30.5, 31.5, 32.5],
+    moderate: [27.5, 28.5, 29.5, 31.0],
+    heavy: [26.0, 27.0, 28.5, 30.0],
+  };
+  const shift = acclim === "used" ? 0 : acclim === "returning" ? -1.5 : -2.5;
+  const limits = ceilings[workload].map((c) => c + shift);
+  let rest = 45;
+  if (wbgtC <= limits[0]) rest = 0;
+  else if (wbgtC <= limits[1]) rest = 15;
+  else if (wbgtC <= limits[2]) rest = 30;
+  else if (wbgtC <= limits[3]) rest = 45;
+  if (vulnerable && rest < 45 && wbgtC > limits[0]) rest += 15;
+  return rest;
+}
+
+/** Singapore MOM heat-stress bands on WBGT. */
+export function momBand(wbgtC: number): "normal" | "watch" | "high" {
+  if (wbgtC >= 33) return "high";
+  if (wbgtC >= 31) return "watch";
+  return "normal";
 }

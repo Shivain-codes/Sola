@@ -7,6 +7,8 @@ import {
   hoursInShift,
   type HourlyHeat,
   type AirQuality,
+  type Workload,
+  type Acclimatization,
 } from "./lib/heat";
 import {
   buildHazeOutlook,
@@ -79,6 +81,8 @@ export default function App() {
   const [startTime, setStartTime] = useState("09:00");
   const [endTime, setEndTime] = useState("17:00");
   const [age, setAge] = useState("");
+  const [workload, setWorkload] = useState<Workload>("moderate");
+  const [acclim, setAcclim] = useState<Acclimatization>("used");
   const [customOccupation, setCustomOccupation] = useState("");
   // Emergency cards: language follows the device until the worker picks one.
   const [lang, setLang] = useState(detectLanguage);
@@ -339,6 +343,26 @@ export default function App() {
               <p className="-mt-3 text-[12px] leading-snug text-ink-soft">
                 {tr(lang, "formAgeNote")}
               </p>
+              <SelectField
+                label={tr(lang, "formWorkload")}
+                value={workload}
+                onChange={(v) => setWorkload(v as Workload)}
+                options={[
+                  { value: "light", label: tr(lang, "workLight") },
+                  { value: "moderate", label: tr(lang, "workModerate") },
+                  { value: "heavy", label: tr(lang, "workHeavy") },
+                ]}
+              />
+              <SelectField
+                label={tr(lang, "formAcclim")}
+                value={acclim}
+                onChange={(v) => setAcclim(v as Acclimatization)}
+                options={[
+                  { value: "new", label: tr(lang, "acclimNew") },
+                  { value: "returning", label: tr(lang, "acclimReturning") },
+                  { value: "used", label: tr(lang, "acclimUsed") },
+                ]}
+              />
               <FieldRow>
                 <TimeField
                   label={tr(lang, "formShiftStart")}
@@ -418,6 +442,8 @@ export default function App() {
               airQuality={airQuality}
               cityName={placeName ?? city}
               age={workerAge}
+              workload={workload}
+              acclim={acclim}
               lang={lang}
             />
             {hazeResult && hazeResult.status !== "unavailable" && cityCoords && (
