@@ -250,7 +250,7 @@ export function summarizeHazeOutlook(o: HazeOutlook): string {
       ? `arrival time unclear (light winds)`
       : `rough arrival estimate ~${o.etaHours}h`;
   return (
-    `Haze outlook (NASA FIRMS, VIIRS, last 24h): ${o.fireCount} active fire ` +
+    `Haze outlook (last 24h): ${o.fireCount} active fire ` +
     `hotspot(s) centered ~${o.distanceKm} km ${compass16(o.bearingToCityDeg)} ` +
     `of the city; smoke ${dir} on ${o.windKmh} km/h winds; ${eta}. ` +
     `Treat the ETA as a rough estimate, not a forecast.`
@@ -260,7 +260,7 @@ export function summarizeHazeOutlook(o: HazeOutlook): string {
 /** One-line summary for the AI plan prompt (Lambda) — clear case. */
 export function summarizeClearOutlook(): string {
   return (
-    `Haze outlook (NASA FIRMS, VIIRS, last 24h): no active fire hotspots ` +
+    `Haze outlook (last 24h): no active fire hotspots ` +
     `detected in the surrounding region. No incoming haze expected from fires.`
   );
 }

@@ -281,7 +281,6 @@ function useHazeImages(location: string): WorksWheelItem[] | null {
 export default function HazeWheel({ city, lang }: { city: string; lang: LangCode }) {
   const location = city.trim() || "Singapore";
   const items = useHazeImages(location);
-  const isSingapore = location.trim().toLowerCase() === "singapore";
 
   return (
     <section
@@ -320,32 +319,6 @@ export default function HazeWheel({ city, lang }: { city: string; lang: LangCode
             />
           </div>
         )}
-      </Reveal>
-      <Reveal className="mt-6">
-        <p className="text-center text-xs text-ink-soft">
-          {tr(lang, "hazeImagesVia")}{" "}
-          <a
-            href="https://commons.wikimedia.org"
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-2 transition-colors hover:text-ink"
-          >
-            Wikimedia Commons
-          </a>
-          {isSingapore && (
-            <>
-              {" "}· {tr(lang, "hazeLiveCoverage")}{" "}
-              <a
-                href="https://www.straitstimes.com/singapore/haze-in-singapore-persists-24-hour-psi-remains-unhealthy-for-all-regions"
-                target="_blank"
-                rel="noreferrer"
-                className="underline underline-offset-2 transition-colors hover:text-ink"
-              >
-                The Straits Times
-              </a>
-            </>
-          )}
-        </p>
       </Reveal>
     </section>
   );

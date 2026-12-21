@@ -80,6 +80,11 @@ export function SiteFooter({ lang }: { lang: LangCode }) {
                 href: "https://open-meteo.com",
                 external: true,
               },
+              {
+                name: tr(lang, "footerPhotosBy"),
+                href: "https://commons.wikimedia.org",
+                external: true,
+              },
               { name: tr(lang, "footerEmergencyCall"), href: "" },
             ],
           },

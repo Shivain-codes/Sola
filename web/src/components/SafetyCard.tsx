@@ -459,7 +459,7 @@ function NeedScale({ level }: { level: number }) {
   );
 }
 
-/** "Open-Meteo · 2:30 PM reading" from the API's ISO local time, when present. */
+/** "2:30 PM reading" from the API's ISO local time, when present. */
 function readingCaption(lang: LangCode, iso: string | null): string {
   if (!iso) return tr(lang, "planLiveReading");
   const m = iso.match(/T(\d{2}):(\d{2})/);
