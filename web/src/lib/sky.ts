@@ -83,7 +83,7 @@ const PHASE_SKY: Record<SkyPhase, SkyPalette> = {
   day: CLEAR,
   golden: { skyTopColor: "#3d8fd1", skyBottomColor: "#ffc98a", cloudColor: "#ffe8cf", count: 5 },
   dusk: { skyTopColor: "#232c52", skyBottomColor: "#8a5f63", cloudColor: "#6b6f92", count: 4 },
-  night: { skyTopColor: "#070d1f", skyBottomColor: "#1b2a4a", cloudColor: "#5f7396", count: 4 },
+  night: { skyTopColor: "#040918", skyBottomColor: "#12264d", cloudColor: "#2c4266", count: 4 },
 };
 
 function mixHex(a: string, b: string, t: number): string {
@@ -109,12 +109,12 @@ export function skyForPhase(
   if (aqi == null || !Number.isFinite(aqi) || aqi <= 50) return base;
   const wash = aqi <= 100 ? 0.15 : aqi <= 150 ? 0.35 : aqi <= 200 ? 0.5 : aqi <= 300 ? 0.65 : 0.75;
   // Day phases stay bright: haze pales the sky, it must not gray it out.
-  const t = phase === "night" || phase === "dusk" ? wash : wash * 0.4;
-  const murk = phase === "night" || phase === "dusk" ? "#b5aa98" : "#d7dee2";
+  const t = phase === "night" ? wash * 0.18 : phase === "dusk" ? wash * 0.4 : wash * 0.4;
+  const murk = phase === "night" || phase === "dusk" ? "#2a3550" : "#d7dee2";
   return {
     skyTopColor: mixHex(base.skyTopColor, murk, t),
     skyBottomColor: mixHex(base.skyBottomColor, murk, t),
-    cloudColor: mixHex(base.cloudColor, "#ddd5c3", t),
+    cloudColor: mixHex(base.cloudColor, phase === "night" ? "#3a4c6e" : "#ddd5c3", t),
     count: Math.max(3, base.count - (aqi > 150 ? 1 : 0)),
   };
 }

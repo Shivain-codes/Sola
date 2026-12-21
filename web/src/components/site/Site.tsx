@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { spring } from "../ui/motion";
-import { TextRevealInView } from "../ui/text-reveal";
 import NavigationBar from "../ui/navigation-bar";
 import { Footer7 } from "../ui/footer-7";
 import { tr, type LangCode } from "../../lib/i18n";
@@ -28,17 +27,11 @@ export function SiteNav({
 
 export function CtaBand({ lang }: { lang: LangCode }) {
   return (
-    <section className="relative">
-      <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-16 sm:flex-row sm:items-center sm:justify-between">
-        <TextRevealInView
-          as="p"
-          per="word"
-          preset="fade-in-blur"
-          speedReveal={1.3}
-          className="font-display text-[clamp(1.75rem,5vw,2.75rem)] leading-[1.02] text-ink"
-        >
+    <section className="cta-band relative">
+      <div className="mx-auto flex max-w-6xl flex-col items-start gap-5 px-6 pt-12 pb-2 sm:flex-row sm:items-center sm:justify-between">
+        <p className="font-display text-[clamp(1.75rem,5vw,2.75rem)] leading-[1.02] text-ink">
           {tr(lang, "ctaTitle")}
-        </TextRevealInView>
+        </p>
         <a
           href="#app"
           onClick={SCROLL("app")}

@@ -35,7 +35,7 @@ export default function NavigationBar({
   const [langOpen, setLangOpen] = useState(false);
   const current = LANGS.find((l) => l.code === lang) ?? LANGS[0];
   return (
-    <header className="px-4 md:px-6">
+    <header className="site-nav px-4 md:px-6">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4">
         {/* Left side */}
         <div className="flex items-center gap-2">

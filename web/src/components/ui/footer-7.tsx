@@ -42,7 +42,7 @@ const Footer7 = ({
   credits = [],
 }: Footer7Props) => {
   return (
-    <section className="py-16">
+    <section className="pt-10 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex w-full flex-col justify-between gap-10 lg:flex-row lg:items-start lg:text-left">
           <div className="flex w-full flex-col justify-between gap-6 lg:items-start">
@@ -121,7 +121,7 @@ const Footer7 = ({
             </div>
           </div>
         )}
-        <div className="mt-8 flex flex-col justify-between gap-4 border-t border-line py-6 text-xs font-medium text-muted-foreground md:flex-row md:items-center md:text-left">
+        <div className="mt-8 flex flex-col justify-between gap-4 border-t border-line pt-6 text-xs font-medium text-muted-foreground md:flex-row md:items-center md:text-left">
           <p className="order-2 lg:order-1">{copyright}</p>
           <ul className="order-1 flex flex-col gap-2 md:order-2 md:flex-row md:gap-6">
             {legalLinks.map((link, idx) => (
