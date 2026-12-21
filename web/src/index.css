@@ -12,7 +12,7 @@
   /* Exact palette — nothing else, no gradients (except numeral shimmer) */
   --color-paper: #faf6f0;
   --color-ink: #191512;
-  --color-ink-soft: #6b5f52;
+  --color-ink-soft: #4f4438;
   --color-line: #e8dfd3;
 
   /* Danger scale — graphics only, never body text */
@@ -373,7 +373,7 @@
     radial-gradient(1.5px 1.5px at 36% 34%, rgba(255,255,255,0.7) 50%, transparent 51%),
     radial-gradient(1px 1px at 55% 40%, rgba(255,255,255,0.55) 50%, transparent 51%),
     radial-gradient(1px 1px at 80% 44%, rgba(255,255,255,0.5) 50%, transparent 51%),
-    radial-gradient(1px 1px at 20% 52%, rgba(255,255,255,0.45) 50%, transparent 51%);
+    radial-gradient(1px 1px at 20% 52%, rgba(255,255,255,0.45) 50%, transparent 51%),
     radial-gradient(1px 1px at 17% 27%, rgba(255,255,255,0.65) 50%, transparent 51%),
     radial-gradient(1px 1px at 49% 7%, rgba(255,255,255,0.8) 50%, transparent 51%),
     radial-gradient(1.5px 1.5px at 68% 36%, rgba(255,255,255,0.6) 50%, transparent 51%),

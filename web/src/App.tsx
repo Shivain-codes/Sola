@@ -483,10 +483,10 @@ export default function App() {
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="mt-14 font-display text-sm text-ink-soft"
+            className="mt-14 font-display text-sm font-medium text-ink/75"
           >
             {placeName}
-            <span className="px-2 text-line">/</span>
+            <span className="px-2 text-ink/50">/</span>
             {tr(lang, JOB_LABEL_KEYS[jobType as keyof typeof JOB_LABEL_KEYS]).toLowerCase()}
           </motion.p>
         )}

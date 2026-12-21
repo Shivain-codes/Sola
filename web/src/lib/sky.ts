@@ -14,8 +14,8 @@ export type SkyPalette = {
 };
 
 const CLEAR: SkyPalette = {
-  skyTopColor: "#2f6db3",
-  skyBottomColor: "#8fc3ec",
+  skyTopColor: "#1e7fd6",
+  skyBottomColor: "#a9dcf7",
   cloudColor: "#fbf8f2",
   count: 5,
 };
@@ -69,26 +69,19 @@ export function phaseForSun(
   sunriseMin: number,
   sunsetMin: number
 ): SkyPhase {
-  if (nowMin >= sunriseMin - 45 && nowMin < sunriseMin + 60) return "dawn";
-  if (nowMin >= sunsetMin - 75 && nowMin < sunsetMin - 15) return "golden";
-  if (nowMin >= sunsetMin - 15 && nowMin < sunsetMin + 45) return "dusk";
-  if (nowMin >= sunriseMin + 60 && nowMin < sunsetMin - 75) return "day";
-  return "night";
+  // Normal default sky all day and evening; Apple night only after sunset.
+  return nowMin >= sunsetMin || nowMin < sunriseMin ? "night" : "day";
 }
 
 /** Fallback when sun times are unavailable: plain local hour bands. */
 export function phaseForHour(hour: number): SkyPhase {
-  if (hour >= 5 && hour < 7) return "dawn";
-  if (hour >= 7 && hour < 16) return "day";
-  if (hour >= 16 && hour < 18) return "golden";
-  if (hour >= 18 && hour < 19) return "dusk";
-  return "night";
+  return hour >= 19 || hour < 6 ? "night" : "day";
 }
 
 const PHASE_SKY: Record<SkyPhase, SkyPalette> = {
-  dawn: { skyTopColor: "#7d9fc4", skyBottomColor: "#f6c99b", cloudColor: "#fff1e0", count: 5 },
+  dawn: { skyTopColor: "#5ea9dd", skyBottomColor: "#ffd9a8", cloudColor: "#fff1e0", count: 5 },
   day: CLEAR,
-  golden: { skyTopColor: "#5f8fc0", skyBottomColor: "#f7b267", cloudColor: "#ffe8cf", count: 5 },
+  golden: { skyTopColor: "#3d8fd1", skyBottomColor: "#ffc98a", cloudColor: "#ffe8cf", count: 5 },
   dusk: { skyTopColor: "#232c52", skyBottomColor: "#8a5f63", cloudColor: "#6b6f92", count: 4 },
   night: { skyTopColor: "#070d1f", skyBottomColor: "#1b2a4a", cloudColor: "#5f7396", count: 4 },
 };
@@ -114,8 +107,10 @@ export function skyForPhase(
 ): SkyPalette {
   const base = PHASE_SKY[phase];
   if (aqi == null || !Number.isFinite(aqi) || aqi <= 50) return base;
-  const t = aqi <= 100 ? 0.15 : aqi <= 150 ? 0.35 : aqi <= 200 ? 0.5 : aqi <= 300 ? 0.65 : 0.75;
-  const murk = "#b5aa98";
+  const wash = aqi <= 100 ? 0.15 : aqi <= 150 ? 0.35 : aqi <= 200 ? 0.5 : aqi <= 300 ? 0.65 : 0.75;
+  // Day phases stay bright: haze pales the sky, it must not gray it out.
+  const t = phase === "night" || phase === "dusk" ? wash : wash * 0.4;
+  const murk = phase === "night" || phase === "dusk" ? "#b5aa98" : "#d7dee2";
   return {
     skyTopColor: mixHex(base.skyTopColor, murk, t),
     skyBottomColor: mixHex(base.skyBottomColor, murk, t),

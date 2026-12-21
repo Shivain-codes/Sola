@@ -256,7 +256,7 @@ function Hero({
       >
         {Math.round(nowHi)}°
       </p>
-      <p className="mt-1 text-[15px] text-ink-soft tnum">
+      <p className="mt-1 text-[15px] font-medium text-ink/80 tnum">
         {fill(tr(lang, "heroFeelsAir"), {
           feels: String(Math.round(nowHi)),
           air: String(Math.round(nowAir)),
