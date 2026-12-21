@@ -42,7 +42,7 @@ const Footer7 = ({
   credits = [],
 }: Footer7Props) => {
   return (
-    <section className="pt-10 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+    <section className="pt-10 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex w-full flex-col justify-between gap-10 lg:flex-row lg:items-start lg:text-left">
           <div className="flex w-full flex-col justify-between gap-6 lg:items-start">

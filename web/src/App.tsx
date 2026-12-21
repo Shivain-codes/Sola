@@ -286,7 +286,7 @@ export default function App() {
   }, [sky.skyBottomColor]);
 
   return (
-    <div id="top" data-sky-phase={skyPhase} className="grain relative min-h-dvh overflow-x-clip">
+    <div id="top" data-sky-phase={skyPhase} className="grain relative overflow-x-clip">
       <SolaPreloader lang={lang} />
       {/* Full-page haze-reactive sky background. Absolute (in-flow): it scrolls
           with the page, so it never fights scroll or glitches captures the way

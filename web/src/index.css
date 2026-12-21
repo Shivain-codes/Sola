@@ -42,11 +42,8 @@
 }
 
 @layer base {
-  html,
-  body,
-  #root {
-    min-height: 100%;
-  }
+  /* No min-height chain on html/body/#root: on iPad Safari it let the
+     page scroll past the footer into blank sky. Page ends at footer. */
 
   /* Overscroll / exposed root matches the sky gradient end color (day
      palette bottom; App repaints it per phase). Never a solid band. */
