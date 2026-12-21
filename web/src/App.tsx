@@ -294,7 +294,7 @@ export default function App() {
           upscale cleanly and it's far cheaper on the GPU. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         style={{
           background: `linear-gradient(to bottom, ${sky.skyTopColor}, ${sky.skyBottomColor})`,
           transition: "background 1.2s ease",

@@ -453,7 +453,9 @@
 .night-clouds {
   z-index: 1;
   position: absolute;
-  inset: -6% -12%;
+  /* Vertical inset stays 0: % resolves against full page height,
+     so -6% added ~270px of blank scroll below the footer. */
+  inset: 0 -12%;
   opacity: 0;
   transition: opacity 1.6s ease;
   background-image:
