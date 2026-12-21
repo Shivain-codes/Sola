@@ -48,9 +48,15 @@
     min-height: 100%;
   }
 
+  /* Overscroll / exposed root matches the sky gradient end color (day
+     palette bottom; App repaints it per phase). Never a solid band. */
+  html {
+    background-color: #a9dcf7;
+  }
+
   body {
     margin: 0;
-    background-color: var(--color-paper);
+    background-color: transparent;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-weight: 400;

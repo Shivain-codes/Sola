@@ -270,15 +270,20 @@ export default function App() {
     };
   }, [skyPhase]);
 
-  // Paint the body with the same sky gradient. The in-page sky layer only
-  // covers #top; if the mobile browser exposes body below it (toolbar
-  // viewport quirks), it must show sky — never the cream paper fallback.
+  // Paint root + body with the sky gradient END color. The in-page sky
+  // layer only covers #top and fades into skyBottomColor at the footer;
+  // overscroll / toolbar viewport quirks expose root/body beyond it.
+  // A body gradient tiles and restarts with the saturated top color
+  // below the footer (solid blue band) — solid end color matches the
+  // footer exactly, so no band.
   useEffect(() => {
-    document.body.style.background = `linear-gradient(to bottom, ${sky.skyTopColor}, ${sky.skyBottomColor})`;
+    document.documentElement.style.backgroundColor = sky.skyBottomColor;
+    document.body.style.backgroundColor = sky.skyBottomColor;
     return () => {
-      document.body.style.background = "";
+      document.documentElement.style.backgroundColor = "";
+      document.body.style.backgroundColor = "";
     };
-  }, [sky.skyTopColor, sky.skyBottomColor]);
+  }, [sky.skyBottomColor]);
 
   return (
     <div id="top" data-sky-phase={skyPhase} className="grain relative min-h-dvh overflow-x-clip">
