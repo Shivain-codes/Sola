@@ -75,6 +75,47 @@ export async function geocodeCity(city: string): Promise<GeoResult> {
   return { lat: first.latitude, lon: first.longitude, name };
 }
 
+/** City-local sun times + UTC offset, for the time-aware sky. */
+export type SunTimes = {
+  sunriseMin: number;
+  sunsetMin: number;
+  utcOffsetSec: number;
+};
+
+/** Sunrise/sunset at the city. Failure-proof: returns null, never throws. */
+export async function fetchSunTimes(
+  lat: number,
+  lon: number
+): Promise<SunTimes | null> {
+  try {
+    const url =
+      `${FORECAST_URL}?latitude=${lat}&longitude=${lon}` +
+      `&daily=sunrise,sunset&forecast_days=1&timezone=auto`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const sunrise: string | undefined = data?.daily?.sunrise?.[0];
+    const sunset: string | undefined = data?.daily?.sunset?.[0];
+    const offset = data?.utc_offset_seconds;
+    if (!sunrise || !sunset || !Number.isFinite(offset)) return null;
+    const mins = (iso: string) =>
+      Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16));
+    return {
+      sunriseMin: mins(sunrise),
+      sunsetMin: mins(sunset),
+      utcOffsetSec: offset,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** City-local minutes since midnight for a UTC offset. */
+export function cityNowMin(utcOffsetSec: number): number {
+  const d = new Date(Date.now() + utcOffsetSec * 1000);
+  return d.getUTCHours() * 60 + d.getUTCMinutes();
+}
+
 /** Fetch today's hourly temperature (°C) and relative humidity (%). */
 export async function fetchHourlyHeat(
   lat: number,

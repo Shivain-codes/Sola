@@ -334,3 +334,80 @@
   background-image: radial-gradient(circle, rgba(25, 21, 18, 0.16) 1.2px, transparent 1.3px);
   background-size: 7px 7px;
 }
+
+/* Time-aware sky: at dusk/night the hero copy flips light; cards keep a
+   stronger white glass backing so dark card text stays readable. */
+[data-sky-phase="dusk"] .sky-hero > p,
+[data-sky-phase="night"] .sky-hero > p {
+  color: #e8e2d4;
+}
+[data-sky-phase="dusk"] .sky-hero > h1,
+[data-sky-phase="night"] .sky-hero > h1 {
+  color: #faf6f0;
+}
+[data-sky-phase="dusk"] .sky-hero form label > span,
+[data-sky-phase="night"] .sky-hero form label > span,
+[data-sky-phase="dusk"] .sky-hero form p,
+[data-sky-phase="night"] .sky-hero form p {
+  color: #e8e2d4;
+}
+[data-sky-phase="dusk"] .glass-card,
+[data-sky-phase="night"] .glass-card {
+  background: rgba(255, 255, 255, 0.82);
+}
+
+/* Starfield — night only, subtle twinkle, Apple Weather style.
+   Layered radial dots at three scales; opacity fades in at dusk. */
+.starfield {
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.9) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 28% 9%, rgba(255,255,255,0.8) 50%, transparent 51%),
+    radial-gradient(1px 1px at 44% 22%, rgba(255,255,255,0.7) 50%, transparent 51%),
+    radial-gradient(2px 2px at 61% 12%, rgba(255,255,255,0.95) 50%, transparent 51%),
+    radial-gradient(1px 1px at 73% 26%, rgba(255,255,255,0.75) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 86% 15%, rgba(255,255,255,0.85) 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 32%, rgba(255,255,255,0.65) 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 38%, rgba(255,255,255,0.6) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 36% 34%, rgba(255,255,255,0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 40%, rgba(255,255,255,0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 80% 44%, rgba(255,255,255,0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 20% 52%, rgba(255,255,255,0.45) 50%, transparent 51%);
+  background-size: 100% 70%;
+  background-repeat: no-repeat;
+}
+[data-sky-phase="dusk"] .starfield { opacity: 0.35; }
+[data-sky-phase="night"] .starfield {
+  opacity: 1;
+  animation: star-twinkle 4.5s ease-in-out infinite alternate;
+}
+@keyframes star-twinkle {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sky-phase="night"] .starfield { animation: none; }
+}
+
+/* Shooting star — one subtle streak, roughly hourly at night. */
+.shooting-star {
+  position: absolute;
+  top: 14%;
+  right: 18%;
+  width: 130px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(to left, rgba(255,255,255,0.95), transparent);
+  transform: rotate(-24deg);
+  animation: shooting-star 1.5s ease-out forwards;
+  pointer-events: none;
+}
+@keyframes shooting-star {
+  0% { opacity: 0; translate: 60px -26px; }
+  18% { opacity: 1; }
+  100% { opacity: 0; translate: -190px 82px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shooting-star { display: none; }
+}

@@ -218,6 +218,12 @@ helps someone stay a little safer outdoors.
 - Weather & geocoding: **[Open-Meteo](https://open-meteo.com/)** — free, no API
   key required. Data licensed under **CC-BY 4.0**; used via the free
   non-commercial tier ([terms](https://open-meteo.com/en/terms)).
+- Haze photos: **[Wikimedia Commons](https://commons.wikimedia.org/)** —
+  freely licensed images; each photo links to its file page with author
+  and license.
+- Area names: **[OpenStreetMap](https://www.openstreetmap.org/)**
+  contributors, via Nominatim reverse geocoding (ODbL).
+- Fire hotspots: **NASA FIRMS** (VIIRS Suomi-NPP near real-time).
 - Heat-index formula: **NWS Rothfusz regression** (US National Weather Service).
 - AI: **Amazon Bedrock — Nova Lite** (`amazon.nova-lite-v1:0`).
 

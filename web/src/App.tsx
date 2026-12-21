@@ -4,6 +4,9 @@ import {
   geocodeCity,
   fetchHourlyHeat,
   fetchAirQuality,
+  fetchSunTimes,
+  cityNowMin,
+  type SunTimes,
   hoursInShift,
   type HourlyHeat,
   type AirQuality,
@@ -44,7 +47,7 @@ import { WeatherCycler } from "./components/ui/HeatPanelSkeleton";
 import { SolaPreloader } from "./components/ui/SolaPreloader";
 import { CloudShader } from "./components/ui/cloud-shader";
 import { TextReveal } from "./components/ui/text-reveal";
-import { skyForAqi } from "./lib/sky";
+import { skyForPhase, phaseForSun, phaseForHour } from "./lib/sky";
 import { SiteNav, CtaBand, SiteFooter } from "./components/site/Site";
 import { HowItWorks, WhyItMatters } from "./components/site/Sections";
 import HazeWheel from "./components/HazeWheel";
@@ -103,6 +106,13 @@ export default function App() {
   const [planResult, setPlanResult] = useState<PlanResult | null>(null);
   const [airQuality, setAirQuality] = useState<AirQuality | null>(null);
   const [hazeResult, setHazeResult] = useState<HazeOutlookResult | null>(null);
+  const [sunTimes, setSunTimes] = useState<SunTimes | null>(null);
+  const [, setSkyTick] = useState(0);
+  const [shootingStar, setShootingStar] = useState(false);
+  useEffect(() => {
+    const id = setInterval(() => setSkyTick((n) => n + 1), 60_000);
+    return () => clearInterval(id);
+  }, []);
   const [cityCoords, setCityCoords] = useState<{
     lat: number;
     lon: number;
@@ -126,8 +136,12 @@ export default function App() {
     const t = setTimeout(async () => {
       try {
         const geo = await geocodeCity(q);
-        const hourly = await fetchHourlyHeat(geo.lat, geo.lon);
+        const [hourly, sun] = await Promise.all([
+          fetchHourlyHeat(geo.lat, geo.lon),
+          fetchSunTimes(geo.lat, geo.lon),
+        ]);
         if (reqId !== liveTempReq.current) return;
+        if (sun) setSunTimes(sun);
         const nowHour = new Date().getHours();
         const current =
           hourly.find((h) => h.hour === nowHour) ?? hourly[hourly.length - 1];
@@ -160,7 +174,11 @@ export default function App() {
     setLoading(true);
     try {
       const geo = await geocodeCity(city.trim());
-      const aq = await fetchAirQuality(geo.lat, geo.lon);
+      const [aq, sun] = await Promise.all([
+        fetchAirQuality(geo.lat, geo.lon),
+        fetchSunTimes(geo.lat, geo.lon),
+      ]);
+      if (sun) setSunTimes(sun);
       setAirQuality(aq);
       setCityCoords({ lat: geo.lat, lon: geo.lon });
       // Live fire-hotspot outlook (NASA FIRMS). "clear" (no fires) also
@@ -216,8 +234,41 @@ export default function App() {
   const hasPlan = planResult && shiftHours.length > 0;
   const workerAge = parseAge(age);
 
-  // Sky follows the haze of the submitted plan's AQI, else clear sky.
-  const sky = skyForAqi(airQuality?.aqi ?? null);
+  // Sky follows the selected city's local time (sunrise/sunset when known,
+  // else device hour bands), washed by the plan's AQI haze.
+  // Preview override (?sky=night) for checking each phase on demand.
+  const skyOverride = new URLSearchParams(window.location.search).get("sky");
+  const skyPhase = (
+    ["dawn", "day", "golden", "dusk", "night"].includes(skyOverride ?? "")
+      ? skyOverride
+      : sunTimes
+    ? phaseForSun(
+        cityNowMin(sunTimes.utcOffsetSec),
+        sunTimes.sunriseMin,
+        sunTimes.sunsetMin
+      )
+      : phaseForHour(new Date().getHours())
+  ) as ReturnType<typeof phaseForHour>;
+  const sky = skyForPhase(airQuality?.aqi ?? null, skyPhase);
+
+  // One subtle shooting star roughly every hour at night.
+  useEffect(() => {
+    if (skyPhase !== "night") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let hide: ReturnType<typeof setTimeout>;
+    const show = () => {
+      setShootingStar(true);
+      hide = setTimeout(() => setShootingStar(false), 1600);
+    };
+    const first = setTimeout(show, 15_000);
+    const hourly = setInterval(show, 3_600_000);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(hide);
+      clearInterval(hourly);
+      setShootingStar(false);
+    };
+  }, [skyPhase]);
 
   // Paint the body with the same sky gradient. The in-page sky layer only
   // covers #top; if the mobile browser exposes body below it (toolbar
@@ -230,7 +281,7 @@ export default function App() {
   }, [sky.skyTopColor, sky.skyBottomColor]);
 
   return (
-    <div id="top" className="grain relative min-h-full overflow-x-clip">
+    <div id="top" data-sky-phase={skyPhase} className="grain relative min-h-full overflow-x-clip">
       <SolaPreloader lang={lang} />
       {/* Full-page haze-reactive sky background. Absolute (in-flow): it scrolls
           with the page, so it never fights scroll or glitches captures the way
@@ -241,8 +292,13 @@ export default function App() {
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           background: `linear-gradient(to bottom, ${sky.skyTopColor}, ${sky.skyBottomColor})`,
+          transition: "background 1.2s ease",
         }}
       >
+        <div aria-hidden="true" className="starfield absolute inset-0" />
+        {shootingStar && (
+          <div aria-hidden="true" className="shooting-star" />
+        )}
         <CloudShader
           className="absolute inset-0"
           speed={0.6}
@@ -261,6 +317,7 @@ export default function App() {
         <div className="max-w-2xl">
           {/* Left — message + form */}
           <motion.div
+            className="sky-hero"
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={spring}

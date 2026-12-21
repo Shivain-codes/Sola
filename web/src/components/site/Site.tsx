@@ -75,16 +75,6 @@ export function SiteFooter({ lang }: { lang: LangCode }) {
           {
             title: tr(lang, "footerDataSafety"),
             links: [
-              {
-                name: tr(lang, "footerWeatherBy"),
-                href: "https://open-meteo.com",
-                external: true,
-              },
-              {
-                name: tr(lang, "footerPhotosBy"),
-                href: "https://commons.wikimedia.org",
-                external: true,
-              },
               { name: tr(lang, "footerEmergencyCall"), href: "" },
             ],
           },
