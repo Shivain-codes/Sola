@@ -374,6 +374,12 @@
     radial-gradient(1px 1px at 55% 40%, rgba(255,255,255,0.55) 50%, transparent 51%),
     radial-gradient(1px 1px at 80% 44%, rgba(255,255,255,0.5) 50%, transparent 51%),
     radial-gradient(1px 1px at 20% 52%, rgba(255,255,255,0.45) 50%, transparent 51%);
+    radial-gradient(1px 1px at 17% 27%, rgba(255,255,255,0.65) 50%, transparent 51%),
+    radial-gradient(1px 1px at 49% 7%, rgba(255,255,255,0.8) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 68% 36%, rgba(255,255,255,0.6) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 8%, rgba(255,255,255,0.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 33% 46%, rgba(255,255,255,0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 55%, rgba(255,255,255,0.4) 50%, transparent 51%);
   background-size: 100% 70%;
   background-repeat: no-repeat;
 }
@@ -410,4 +416,56 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shooting-star { display: none; }
+}
+
+/* Crescent moon — dusk/night only, top-right with a soft glow, Apple
+   Weather style. Pure CSS crescent: a transparent disc whose offset
+   box-shadow paints the lit limb. */
+.sky-moon {
+  position: absolute;
+  top: 8%;
+  right: 11%;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  box-shadow: 15px 7px 0 0 rgba(244, 236, 216, 0.95);
+  transform: rotate(-18deg);
+  filter: drop-shadow(0 0 18px rgba(244, 236, 216, 0.45));
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  pointer-events: none;
+}
+[data-sky-phase="dusk"] .sky-moon { opacity: 0.7; }
+[data-sky-phase="night"] .sky-moon { opacity: 1; }
+@media (max-width: 640px) {
+  .sky-moon { width: 40px; height: 40px; right: 8%; top: 6%; box-shadow: 12px 5px 0 0 rgba(244, 236, 216, 0.95); }
+}
+
+/* Soft night clouds — large blurred ellipses drifting slowly over the
+   stars and partly veiling the moon, like Apple Weather's night sky. */
+.night-clouds {
+  position: absolute;
+  inset: -6% -12%;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  background-image:
+    radial-gradient(ellipse 46% 13% at 22% 16%, rgba(122, 140, 175, 0.34), transparent 70%),
+    radial-gradient(ellipse 52% 15% at 72% 10%, rgba(104, 122, 160, 0.30), transparent 70%),
+    radial-gradient(ellipse 58% 17% at 44% 30%, rgba(88, 106, 145, 0.26), transparent 72%),
+    radial-gradient(ellipse 44% 12% at 88% 34%, rgba(116, 132, 168, 0.24), transparent 70%),
+    radial-gradient(ellipse 64% 18% at 16% 48%, rgba(76, 94, 132, 0.20), transparent 72%);
+  filter: blur(16px);
+  pointer-events: none;
+}
+[data-sky-phase="dusk"] .night-clouds { opacity: 0.55; }
+[data-sky-phase="night"] .night-clouds {
+  opacity: 1;
+  animation: night-cloud-drift 90s ease-in-out infinite alternate;
+}
+@keyframes night-cloud-drift {
+  from { transform: translateX(-1.2%); }
+  to { transform: translateX(1.2%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sky-phase="night"] .night-clouds { animation: none; }
 }

@@ -302,12 +302,14 @@ export default function App() {
         <CloudShader
           className="absolute inset-0"
           speed={0.6}
-          count={6}
+          count={sky.count}
           resolutionScale={0.5}
           cloudColor={sky.cloudColor}
           skyTopColor={sky.skyTopColor}
           skyBottomColor={sky.skyBottomColor}
         />
+        <div aria-hidden="true" className="sky-moon" />
+        <div aria-hidden="true" className="night-clouds" />
       </div>
       <div className="relative z-10">
       <SiteNav lang={lang} onLangChange={onLangChange} />

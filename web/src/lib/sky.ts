@@ -89,8 +89,8 @@ const PHASE_SKY: Record<SkyPhase, SkyPalette> = {
   dawn: { skyTopColor: "#7d9fc4", skyBottomColor: "#f6c99b", cloudColor: "#fff1e0", count: 5 },
   day: CLEAR,
   golden: { skyTopColor: "#5f8fc0", skyBottomColor: "#f7b267", cloudColor: "#ffe8cf", count: 5 },
-  dusk: { skyTopColor: "#4a5a8a", skyBottomColor: "#f2a56b", cloudColor: "#e8d9e8", count: 4 },
-  night: { skyTopColor: "#16233f", skyBottomColor: "#3d5a80", cloudColor: "#aebfd6", count: 3 },
+  dusk: { skyTopColor: "#232c52", skyBottomColor: "#8a5f63", cloudColor: "#6b6f92", count: 4 },
+  night: { skyTopColor: "#070d1f", skyBottomColor: "#1b2a4a", cloudColor: "#5f7396", count: 4 },
 };
 
 function mixHex(a: string, b: string, t: number): string {
